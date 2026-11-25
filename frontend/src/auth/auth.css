@@ -32,7 +32,7 @@
 .auth-close {
   position: absolute;
   top: 14px;
-  inset-inline-start: 14px;
+  left: 14px;   /* قبلاً: inset-inline-start: 14px; */
   display: grid;
   place-items: center;
   width: 32px;
