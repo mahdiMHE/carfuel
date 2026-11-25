@@ -1,0 +1,146 @@
+
+    :root {
+      --brand-1: #2f7bff;
+      --brand-2: #16b4d8;
+      --ink: #14171f;
+      --muted: #6b7385;
+      --field-bg: rgba(255, 255, 255, .85);
+      --field-border: rgba(20, 23, 31, .08);
+    }
+
+    
+
+ body {
+  font-family: var(--bs-body-font-family);
+  color: var(--ink);
+  background:
+    radial-gradient(120% 60% at 85% 35%, rgba(255, 196, 150, .75) 0%, rgba(255, 196, 150, 0) 60%),
+    radial-gradient(90% 50% at 10% 20%, rgba(240, 170, 170, .45) 0%, rgba(240, 170, 170, 0) 60%),
+    linear-gradient(180deg, #aeb6cf 0%, #c9c3d6 40%, #dfe3ec 62%, #c3cbda 100%);
+  background-attachment: fixed;
+}
+    .form-card {
+      margin: auto;  
+      width: min(100%, 520px);
+      padding: 32px 28px 28px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid rgba(255, 255, 255, .8);
+      box-shadow: 0 24px 60px rgba(40, 52, 90, .22);
+      -webkit-backdrop-filter: blur(18px) saturate(1.2);
+      backdrop-filter: blur(18px) saturate(1.2);
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+      box-shadow: 0 8px 18px rgba(47, 123, 255, .35);
+    }
+
+    .form-card h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 20px 0 4px;
+    }
+
+    .form-card .sub {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .form-label {
+      font-size: .8rem;
+      font-weight: 600;
+      color: #3a4152;
+      margin-bottom: 6px;
+    }
+
+    .field { position: relative; }
+
+    .field .form-control,
+    .field .form-select {
+      height: 48px;
+      border-radius: 12px;
+      background-color: var(--field-bg);
+      border: 1px solid var(--field-border);
+      font-size: .92rem;
+      padding-inline: 14px 44px;
+      box-shadow: none;
+    }
+
+    .field .form-control::placeholder { color: #a0a7b6; }
+
+    .field .form-control:focus,
+    .field .form-select:focus {
+      background-color: #fff;
+      border-color: var(--brand-1);
+      box-shadow: 0 0 0 .22rem rgba(47, 123, 255, .18);
+    }
+
+    .field .icon {
+      position: absolute;
+      top: 50%;
+      inset-inline-end: 14px;
+      transform: translateY(-50%);
+      color: #8a92a5;
+      pointer-events: none;
+      display: grid;
+    }
+
+    /* لیست بازشو: آیکن در سمت راست، فلش در سمت چپ */
+    .field.is-select .icon { inset-inline-end: auto; inset-inline-start: 14px; }
+    .field.is-select .form-select { padding-inline: 44px 14px; background-position: left .85rem center; }
+
+    /* اعداد را چپ‌چین نگه می‌داریم تا خوانا باشند */
+    input[type=number], .js-money { direction: ltr; text-align: right; }
+
+    .unit {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+.rmdp-container { width: 100%; }
+
+.rmdp-container,
+.rmdp-wrapper,
+.rmdp-container input {
+  font-family: inherit;
+}
+
+.js-date { cursor: pointer; }
+
+.js-date::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+    .btn-save {
+      height: 50px;
+      border: 0;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: .98rem;
+      color: #fff;
+      background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+      box-shadow: 0 10px 24px rgba(47, 123, 255, .32);
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    }
+
+    .btn-save:hover { color: #fff; filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-save:active { transform: translateY(0); }
+    .btn-save:focus-visible { outline: 3px solid rgba(47, 123, 255, .35); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn-save { transition: none; }
+    }

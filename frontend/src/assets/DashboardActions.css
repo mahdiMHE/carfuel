@@ -1,0 +1,58 @@
+/* ستون عملیات جدول (ویرایش / حذف) و مودال ویرایش */
+.dash-th-actions { width: 1%; white-space: nowrap; }
+.dash-td-actions { white-space: nowrap; }
+
+.dash-actions { display: inline-flex; align-items: center; gap: 2px; }
+
+.dash-row-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #6b7385;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.dash-row-btn:hover { background: #f1f4f9; color: #14171f; }
+.dash-row-btn--danger:hover { background: #fde3dd; color: #d6402a; }
+.dash-row-btn:focus-visible,
+.dash-confirm button:focus-visible { outline: 3px solid rgba(47, 123, 255, .35); outline-offset: 2px; }
+
+/* تأیید حذف داخل همان ردیف */
+.dash-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  font-weight: 600;
+  color: #b9391f;
+}
+.dash-confirm button {
+  border: 0;
+  border-radius: 8px;
+  padding: 4px 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dash-confirm .yes { background: #e8553a; color: #fff; }
+.dash-confirm .no { background: #f1f4f9; color: #3a4152; }
+.dash-confirm button:disabled { opacity: .6; cursor: not-allowed; }
+
+.dash-action-error {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fde3dd;
+  color: #b9391f;
+  font-size: .82rem;
+}
+
+.edit-modal { width: min(100%, 440px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-row-btn { transition: none; }
+}

@@ -1,0 +1,16 @@
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bs-body-font-family: "Vazirmatn", "Vazirmatn Variable", Tahoma, sans-serif;
+}
+
+html, body {
+  margin: 0;
+}
+
+body { margin: 0; }

@@ -1,0 +1,197 @@
+import { useState } from 'react'
+import './assets/FuelForm.css'
+import DatePickerImport, { DateObject } from 'react-multi-date-picker'
+import persianImport from 'react-date-object/calendars/persian'
+import persianFaImport from 'react-date-object/locales/persian_fa'
+import gregorianImport from 'react-date-object/calendars/gregorian'
+import gregorianEnImport from 'react-date-object/locales/gregorian_en'
+import { Fuel, Gauge, Droplet, Banknote, Tag, CalendarDays } from 'lucide-react'
+import { useAuth } from './auth/AuthContext'
+import { getCsrf } from './auth/csrf'
+
+// سازگاری CommonJS با Vite: اگر ماژول به‌صورت { default } آمد، مقدار واقعی را برمی‌گردانیم
+const unwrap = (m) => m?.default ?? m
+
+const DatePicker = unwrap(DatePickerImport)
+const persian = unwrap(persianImport)
+const persian_fa = unwrap(persianFaImport)
+const gregorian = unwrap(gregorianImport)
+const gregorian_en = unwrap(gregorianEnImport)
+
+// فرم خالی با تاریخ امروز (شمسی)
+const makeEmpty = () => ({
+  odo: '',
+  litre: '',
+  price: '',
+  price_per_litre: '',
+  fuel_date: new DateObject({ calendar: persian, locale: persian_fa }),
+})
+const PRICES = [1500, 3000, 5000]
+
+// ارقام فارسی/عربی -> انگلیسی و حذف کاراکترهای غیر عددی
+const toDigits = (s) =>
+  String(s)
+    .replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 0x06f0)
+    .replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x0660)
+    .replace(/\D/g, '')
+
+// جداکننده سه رقمی
+const fmt = (s) => toDigits(s).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
+function Field({ id, label, icon, error, select, children }) {
+  return (
+    <div className="mb-3">
+      <label htmlFor={id} className="form-label">{label}</label>
+      <div className={`field ${select ? 'is-select' : ''}`}>
+        {children}
+        <span className="icon">{icon}</span>
+      </div>
+      {error && <div className="text-danger small mt-1">{error}</div>}
+    </div>
+  )
+}
+
+export default function FuelForm() {
+  const { user, requireAuth, refreshUser } = useAuth()
+  const [form, setForm] = useState(makeEmpty)
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState('idle') // idle | saving | ok | error
+
+  // قیمت کل = لیتر × قیمت هر لیتر (گرد شده)
+  const withTotal = (next) => {
+    const l = parseFloat(next.litre)
+    const p = parseInt(next.price_per_litre, 10)
+    if (!isNaN(l) && !isNaN(p)) next.price = fmt(String(Math.round(l * p)))
+    return next
+  }
+
+  const onlitre = (e) =>
+    setForm((f) => withTotal({ ...f, litre: e.target.value }))
+
+  const onPrice = (e) =>
+    setForm((f) => withTotal({ ...f, price_per_litre: e.target.value }))
+
+  const onMoney = (name) => (e) =>
+    setForm((f) => ({ ...f, [name]: fmt(e.target.value) }))
+
+  // توکن CSRF و بدنه در لحظه‌ی ارسال ساخته می‌شوند (بعد از ثبت‌نام توکن عوض می‌شود)
+  const post = () =>
+    fetch('/api/fuel/', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCsrf(),
+      },
+      body: JSON.stringify({
+        odo: Number(toDigits(form.odo)),
+        litre: form.litre,
+        price: Number(toDigits(form.price)),
+        price_per_litre: Number(form.price_per_litre),
+        fuel_date: form.fuel_date
+          ? form.fuel_date.convert(gregorian, gregorian_en).format('YYYY-MM-DD')
+          : null,
+      }),
+    })
+
+  const onSubmit = async (e) => {
+    e.preventDefault()
+    setErrors({})
+    setStatus('saving')
+
+    try {
+      // ۱) کاربر باید ثبت‌نام کرده باشد؛ وگرنه مودال ثبت‌نام باز می‌شود.
+      //    مقادیر فرم همان‌جا می‌مانند و بعد از ثبت‌نام موفق ذخیره ادامه پیدا می‌کند.
+      if (!(await requireAuth())) {
+        setStatus('idle')
+        return
+      }
+
+      // ۲) ذخیره
+      let res = await post()
+
+      // نشست منقضی یا حذف شده بود؟ وضعیت واقعی را از سرور بگیر و در صورت نیاز دوباره ثبت‌نام بخواه
+      if (res.status === 401 || res.status === 403) {
+        const current = await refreshUser()
+        if (!current && (await requireAuth())) res = await post()
+      }
+
+      if (res.ok) {
+        setForm(makeEmpty())
+        setStatus('ok')
+      } else {
+        setErrors(await res.json().catch(() => ({})))
+        setStatus('error')
+      }
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  const err = (k) => errors[k]?.[0]
+
+  return (
+    <main className="form-card">
+      <div className="brand-mark"><Fuel size={22} /></div>
+      <h1>ثبت سوخت‌گیری</h1>
+      <p className="sub">
+        اطلاعات آخرین سوخت‌گیری را وارد کنید
+        {user && <> · <bdi dir="ltr">@{user.username}</bdi></>}
+      </p>
+
+      <form onSubmit={onSubmit}>
+        <Field id="odo" label="کیلومتر فعلی" icon={<Gauge size={18} />} error={err('odo')}>
+          <input id="odo" className="form-control js-money" type="text"
+                 inputMode="numeric" autoComplete="off" required
+                 placeholder="مثلاً 85,400"
+                 value={form.odo} onChange={onMoney('odo')} />
+        </Field>
+
+        <Field id="fuel_date" label="تاریخ سوخت‌گیری" icon={<CalendarDays size={18} />} error={err('fuel_date')}>
+          <DatePicker
+            id="fuel_date"
+            value={form.fuel_date}
+            onChange={(d) => setForm((f) => ({ ...f, fuel_date: d }))}
+            calendar={persian}
+            locale={persian_fa}
+            format="YYYY/MM/DD"
+            editable={false}
+            calendarPosition="bottom-right"
+            containerStyle={{ width: '100%' }}
+            inputClass="form-control js-date"
+          />
+        </Field>
+
+        <Field id="litre" label="لیتر" icon={<Droplet size={18} />} error={err('litre')}>
+          <input id="litre" className="form-control" type="number"
+                 step="any" min="0.01" inputMode="decimal" required
+                 placeholder="مثلاً 40.5"
+                 value={form.litre} onChange={onlitre} />
+        </Field>
+
+        <Field id="price_per_litre" label="قیمت به ازای هر لیتر" icon={<Tag size={18} />}
+               error={err('price_per_litre')} select>
+          <select id="price_per_litre" className="form-select" required
+                  value={form.price_per_litre} onChange={onPrice}>
+            <option value="" disabled>انتخاب کنید</option>
+            {PRICES.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </Field>
+
+        <Field id="price" label="قیمت کل سوخت‌گیری" icon={<Banknote size={18} />} error={err('price')}>
+          <input id="price" className="form-control js-money" type="text"
+                 inputMode="numeric" autoComplete="off" required
+                 placeholder="مثلاً 120,000"
+                 value={form.price} onChange={onMoney('price')} />
+        </Field>
+
+        <button type="submit" className="btn btn-save w-100 mt-2" disabled={status === 'saving'}>
+          {status === 'saving' ? 'در حال ذخیره…' : 'ذخیره'}
+        </button>
+
+        {status === 'ok' && <div className="text-success small mt-3 text-center">با موفقیت ذخیره شد.</div>}
+        {status === 'error' && <div className="text-danger small mt-3 text-center">ذخیره انجام نشد. ورودی‌ها را بررسی کنید.</div>}
+      </form>
+    </main>
+  )
+}
