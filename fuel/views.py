@@ -3,6 +3,8 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 from django.db.models import Count
 from rest_framework import generics
+from django.db.models import FloatField, Sum, Value
+from django.db.models.functions import Coalesce
 
 from .models import Car, fuel
 from .serializers import CarSerializer, FuelEntrySerializer
@@ -48,11 +50,16 @@ class CarListCreate(generics.ListCreateAPIView):
     def get_queryset(self):
         return (
             Car.objects.filter(user=self.request.user)
-            .annotate(fuel_count=Count('fuel_entries'))
+            .annotate(
+                fuel_count=Count('fuel_entries'),
+                total_litres=Coalesce(Sum('fuel_entries__litre'), Value(0.0), output_field=FloatField()),
+                )
         )
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+    
+    
 
 
 class CarDetail(generics.RetrieveUpdateDestroyAPIView):

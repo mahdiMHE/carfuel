@@ -1,13 +1,18 @@
+from django.db.models import FloatField, Sum, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from rest_framework import serializers
+
 from .models import Car, fuel as Fuel
+
 
 class CarSerializer(serializers.ModelSerializer):
     fuel_count = serializers.SerializerMethodField()
+    total_litres = serializers.SerializerMethodField()
 
     class Meta:
         model = Car
-        fields = ['id', 'name', 'fuel_count', 'created_at']
+        fields = ['id', 'name', 'fuel_count', 'total_litres', 'created_at']
         read_only_fields = ['id', 'created_at']
         extra_kwargs = {
             'name': {
@@ -24,6 +29,15 @@ class CarSerializer(serializers.ModelSerializer):
         # در لیست، با annotate محاسبه شده؛ در ساخت/ویرایش مستقیم شمرده می‌شود
         n = getattr(obj, 'fuel_count', None)
         return n if n is not None else obj.fuel_entries.count()
+
+    def get_total_litres(self, obj):
+        # مجموع لیتر سوخت‌گیری‌های این ماشین؛ در لیست با annotate محاسبه شده
+        total = getattr(obj, 'total_litres', None)
+        if total is None:
+            total = obj.fuel_entries.aggregate(
+                total=Coalesce(Sum('litre'), Value(0.0), output_field=FloatField())
+            )['total']
+        return round(total, 2)
 
     def validate_name(self, value):
         value = ' '.join(value.split())  # فاصله‌های اضافه حذف شود
@@ -51,6 +65,7 @@ class OwnCarField(serializers.PrimaryKeyRelatedField):
         if request is None or not request.user.is_authenticated:
             return Car.objects.none()
         return Car.objects.filter(user=request.user)
+
 
 class FuelEntrySerializer(serializers.ModelSerializer):
     price_per_litre = serializers.ChoiceField(choices=[1500, 3000, 5000])

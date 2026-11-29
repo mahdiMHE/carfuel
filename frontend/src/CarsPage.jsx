@@ -5,7 +5,7 @@ import { useCars } from './useCars'
 import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
 
-const nf = (n) => Number(n).toLocaleString('fa-IR')
+const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
 
 export default function CarsPage() {
   const { requireAuth, refreshUser } = useAuth()
@@ -137,6 +137,7 @@ export default function CarsPage() {
                   <tr className="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
                     <th className="min-w-200px">نام ماشین</th>
                     <th className="text-end pe-3 min-w-125px">تعداد سوخت‌گیری</th>
+                    <th className="text-end pe-3 min-w-125px">مصرف کل</th>
                     <th className="text-end pe-0 min-w-100px">عملیات</th>
                   </tr>
                 </thead>
@@ -145,6 +146,9 @@ export default function CarsPage() {
                     <tr key={c.id}>
                       <td className="text-gray-900">{c.name}</td>
                       <td className="text-end">{nf(c.fuel_count ?? 0)}</td>
+                      <td className="text-end">
+                        {nf(c.total_litres ?? 0, 2)} <span className="text-gray-500 fs-7">لیتر</span>
+                      </td>
                       <td className="text-end pe-0 text-nowrap">
                         {confirmId === c.id ? (
                           <span className="d-inline-flex align-items-center gap-2">
