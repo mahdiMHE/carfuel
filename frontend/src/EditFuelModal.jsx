@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Banknote, CalendarDays, Droplet, Gauge, Pencil, Tag, X } from 'lucide-react'
+import { Banknote, CalendarDays, Car as CarIcon, Droplet, Gauge, Pencil, Tag, X } from 'lucide-react'
 import { getCsrf } from './auth/csrf'
 import {
   DatePicker, persian, persian_fa, PRICES, toDigits, fmt, toGregorianString, fromGregorianString,
@@ -23,6 +23,7 @@ function Field({ id, label, icon, error, select, children }) {
 }
 
 const initialForm = (entry) => ({
+  car: entry.car == null ? '' : String(entry.car),
   odo: entry.odo == null ? '' : fmt(String(entry.odo)),
   litre: entry.litre == null ? '' : String(entry.litre),
   price: entry.price == null ? '' : fmt(String(Math.round(entry.price))),
@@ -30,7 +31,7 @@ const initialForm = (entry) => ({
   fuel_date: fromGregorianString(entry.fuel_date),
 })
 
-export default function EditFuelModal({ entry, onClose, onSaved, onUnauthorized }) {
+export default function EditFuelModal({ entry, cars = [], onClose, onSaved, onUnauthorized }) {
   const titleId = useId()
   const [form, setForm] = useState(() => initialForm(entry))
   const [errors, setErrors] = useState({})
@@ -70,6 +71,7 @@ export default function EditFuelModal({ entry, onClose, onSaved, onUnauthorized 
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
         body: JSON.stringify({
+          car: form.car ? Number(form.car) : null,
           odo: Number(toDigits(form.odo)),
           litre: form.litre,
           price: Number(toDigits(form.price)),
@@ -100,11 +102,17 @@ export default function EditFuelModal({ entry, onClose, onSaved, onUnauthorized 
   }
 
   const err = (k) => errors[k]?.[0]
+
+  // اگر ماشین رکورد هنوز در فهرست نیامده (یا فهرست در حال بارگذاری است)، همان را هم گزینه می‌کنیم
+  const carOptions =
+    entry.car != null && !cars.some((c) => c.id === entry.car)
+      ? [{ id: entry.car, name: entry.car_name || `ماشین ${entry.car}` }, ...cars]
+      : cars
   const hasFieldErrors = Object.keys(errors).some((k) => k !== 'general' && k !== 'detail')
   const general =
     errors.general ||
     errors.detail ||
-    (hasFieldErrors && !['odo', 'litre', 'price', 'price_per_litre', 'fuel_date'].some((k) => errors[k])
+    (hasFieldErrors && !['car', 'odo', 'litre', 'price', 'price_per_litre', 'fuel_date'].some((k) => errors[k])
       ? 'ذخیره انجام نشد. ورودی‌ها را بررسی کنید.'
       : '')
 
@@ -123,6 +131,14 @@ export default function EditFuelModal({ entry, onClose, onSaved, onUnauthorized 
         <p className="auth-sub">مقادیر را تغییر دهید و ذخیره کنید.</p>
 
         <form onSubmit={onSubmit}>
+          <Field id="edit-car" label="ماشین (اختیاری)" icon={<CarIcon size={18} />} error={err('car')} select>
+            <select id="edit-car" className="form-select" value={form.car}
+                    onChange={(e) => setForm((f) => ({ ...f, car: e.target.value }))}>
+              <option value="">بدون ماشین</option>
+              {carOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </Field>
+
           <Field id="edit-odo" label="کیلومتر فعلی" icon={<Gauge size={18} />} error={err('odo')}>
             <input id="edit-odo" className="form-control js-money" type="text"
                    inputMode="numeric" autoComplete="off" required

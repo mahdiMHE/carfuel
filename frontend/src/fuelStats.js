@@ -5,8 +5,10 @@ const sum = (arr) => arr.reduce((a, b) => a + (b ?? 0), 0)
 
 /**
  * مصرف هر سوخت‌گیری (لیتر در ۱۰۰ کیلومتر) با روش «باک به باک»:
- * لیتر این سوخت‌گیری ÷ کیلومتر طی‌شده از سوخت‌گیری قبلی × ۱۰۰
+ * لیتر این سوخت‌گیری ÷ کیلومتر طی‌شده از سوخت‌گیری قبلی «همان ماشین» × ۱۰۰
  * فرض: هر بار باک را تا انتها پر می‌کنید.
+ * کیلومترشمار هر ماشین مستقل است، پس مصرف جدا برای هر ماشین حساب می‌شود؛
+ * رکوردهای بدون ماشین یک گروه جدا هستند.
  */
 export function computeStats(entries) {
   const rows = (entries || [])
@@ -16,6 +18,7 @@ export function computeStats(entries) {
       litre: num(e.litre),
       odo: num(e.odo),
       price: num(e.price),
+      car: e.car ?? null,
     }))
     .sort(
       (a, b) =>
@@ -24,13 +27,14 @@ export function computeStats(entries) {
         (a.id ?? 0) - (b.id ?? 0)
     )
 
-  let prevOdo = null
+  const prevOdoByCar = new Map() // آخرین کیلومتر هر ماشین (کلید null = بدون ماشین)
   let totalDistance = 0
   let litresForDistance = 0
 
   const withConsumption = rows.map((r) => {
     let consumption = null
-    if (r.odo !== null && prevOdo !== null && r.litre > 0) {
+    const prevOdo = prevOdoByCar.get(r.car)
+    if (r.odo !== null && prevOdo !== undefined && r.litre > 0) {
       const distance = r.odo - prevOdo
       if (distance > 0) {
         consumption = (r.litre / distance) * 100
@@ -38,7 +42,7 @@ export function computeStats(entries) {
         litresForDistance += r.litre
       }
     }
-    if (r.odo !== null) prevOdo = r.odo
+    if (r.odo !== null) prevOdoByCar.set(r.car, r.odo)
     return { ...r, consumption }
   })
 

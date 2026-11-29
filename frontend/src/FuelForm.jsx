@@ -1,13 +1,15 @@
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import './assets/FuelForm.css'
 import DatePickerImport, { DateObject } from 'react-multi-date-picker'
 import persianImport from 'react-date-object/calendars/persian'
 import persianFaImport from 'react-date-object/locales/persian_fa'
 import gregorianImport from 'react-date-object/calendars/gregorian'
 import gregorianEnImport from 'react-date-object/locales/gregorian_en'
-import { Fuel, Gauge, Droplet, Banknote, Tag, CalendarDays } from 'lucide-react'
+import { Car as CarIcon, Fuel, Gauge, Droplet, Banknote, Tag, CalendarDays } from 'lucide-react'
 import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
+import { useCars } from './useCars'
 
 // سازگاری CommonJS با Vite: اگر ماژول به‌صورت { default } آمد، مقدار واقعی را برمی‌گردانیم
 const unwrap = (m) => m?.default ?? m
@@ -20,6 +22,7 @@ const gregorian_en = unwrap(gregorianEnImport)
 
 // فرم خالی با تاریخ امروز (شمسی)
 const makeEmpty = () => ({
+  car: '', // اختیاری
   odo: '',
   litre: '',
   price: '',
@@ -38,7 +41,7 @@ const toDigits = (s) =>
 // جداکننده سه رقمی
 const fmt = (s) => toDigits(s).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
-function Field({ id, label, icon, error, select, children }) {
+function Field({ id, label, icon, error, hint, select, children }) {
   return (
     <div className="mb-3">
       <label htmlFor={id} className="form-label">{label}</label>
@@ -47,15 +50,18 @@ function Field({ id, label, icon, error, select, children }) {
         <span className="icon">{icon}</span>
       </div>
       {error && <div className="text-danger small mt-1">{error}</div>}
+      {!error && hint && <div className="text-muted small mt-1">{hint}</div>}
     </div>
   )
 }
 
 export default function FuelForm() {
+  const navigate = useNavigate()
   const { user, requireAuth, refreshUser } = useAuth()
+  const { cars, status: carsStatus } = useCars()
   const [form, setForm] = useState(makeEmpty)
   const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState('idle') // idle | saving | ok | error
+  const [status, setStatus] = useState('idle') // idle | saving | error
 
   // قیمت کل = لیتر × قیمت هر لیتر (گرد شده)
   const withTotal = (next) => {
@@ -84,6 +90,7 @@ export default function FuelForm() {
         'X-CSRFToken': getCsrf(),
       },
       body: JSON.stringify({
+        car: form.car ? Number(form.car) : null,
         odo: Number(toDigits(form.odo)),
         litre: form.litre,
         price: Number(toDigits(form.price)),
@@ -117,8 +124,8 @@ export default function FuelForm() {
       }
 
       if (res.ok) {
-        setForm(makeEmpty())
-        setStatus('ok')
+        // ذخیره موفق بود: به داشبورد برو؛ پیام موفقیت آنجا نمایش داده می‌شود
+        navigate('/fuel', { state: { saved: true } })
       } else {
         setErrors(await res.json().catch(() => ({})))
         setStatus('error')
@@ -140,6 +147,22 @@ export default function FuelForm() {
       </p>
 
       <form onSubmit={onSubmit}>
+        <Field id="car" label="ماشین (اختیاری)" icon={<CarIcon size={18} />} error={err('car')} select
+               hint={
+                 !user
+                   ? 'برای انتخاب ماشین ابتدا وارد شوید.'
+                   : carsStatus === 'ready' && cars.length === 0
+                     ? <>ماشینی ثبت نکرده‌اید. <Link to="/fuel/cars">افزودن ماشین</Link></>
+                     : null
+               }>
+          <select id="car" className="form-select" value={form.car}
+                  disabled={!user || carsStatus === 'loading'}
+                  onChange={(e) => setForm((f) => ({ ...f, car: e.target.value }))}>
+            <option value="">بدون ماشین</option>
+            {cars.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </Field>
+
         <Field id="odo" label="کیلومتر فعلی" icon={<Gauge size={18} />} error={err('odo')}>
           <input id="odo" className="form-control js-money" type="text"
                  inputMode="numeric" autoComplete="off" required
@@ -189,7 +212,6 @@ export default function FuelForm() {
           {status === 'saving' ? 'در حال ذخیره…' : 'ذخیره'}
         </button>
 
-        {status === 'ok' && <div className="text-success small mt-3 text-center">با موفقیت ذخیره شد.</div>}
         {status === 'error' && <div className="text-danger small mt-3 text-center">ذخیره انجام نشد. ورودی‌ها را بررسی کنید.</div>}
       </form>
     </main>

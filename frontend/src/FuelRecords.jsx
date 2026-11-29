@@ -1,0 +1,293 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Pencil, Trash2 } from 'lucide-react'
+import { zoneOf } from './Gauge'
+import { consumptionById } from './consumption'
+import EditFuelModal from './EditFuelModal'
+import { useCars } from './useCars'
+import { useAuth } from './auth/AuthContext'
+import { getCsrf } from './auth/csrf'
+
+const CURRENCY = 'تومان'
+const API_URL = '/api/fuel/' // لیست (GET) و ثبت (POST)؛ ویرایش و حذف: /api/fuel/<id>/
+const BADGE = { green: 'badge-light-success', yellow: 'badge-light-warning', red: 'badge-light-danger' }
+
+const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
+
+// تاریخ میلادی YYYY-MM-DD -> شمسی
+const fmtDate = (s) => {
+  if (!s) return '—'
+  return new Date(`${s}T00:00:00`).toLocaleDateString('fa-IR-u-ca-persian', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+}
+
+export default function FuelRecords() {
+  const { user, ready, requireAuth, refreshUser } = useAuth()
+  const { cars } = useCars() // برای انتخاب ماشین در مودال ویرایش
+  const [entries, setEntries] = useState([])
+  const [state, setState] = useState('loading') // loading | ready | auth | error
+
+  const [editing, setEditing] = useState(null)
+  const [confirmId, setConfirmId] = useState(null)
+  const [busyId, setBusyId] = useState(null)
+  const [actionError, setActionError] = useState('')
+
+  // پیام موفقیت بعد از ذخیره‌ی سوخت‌گیری (از صفحه‌ی فرم با state روتر می‌آید)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [flash, setFlash] = useState(() =>
+    location.state?.saved ? 'سوخت‌گیری با موفقیت ذخیره شد.' : ''
+  )
+
+  // state را از تاریخچه پاک می‌کنیم تا با رفرش یا دکمه‌ی برگشت، پیام دوباره نمایش داده نشود
+  useEffect(() => {
+    if (location.state?.saved) {
+      navigate(location.pathname + location.search, { replace: true, state: null })
+    }
+  }, [location, navigate])
+
+  // پیام بعد از ۶ ثانیه (از لحظه‌ی نمایش جدول) خودکار بسته می‌شود
+  useEffect(() => {
+    if (!flash || state !== 'ready') return undefined
+    const timer = setTimeout(() => setFlash(''), 6000)
+    return () => clearTimeout(timer)
+  }, [flash, state])
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch(API_URL, { credentials: 'same-origin' })
+      if (res.status === 401 || res.status === 403) {
+        setEntries([]) // داده‌ی کاربر قبلی هرگز نمایش داده نشود
+        setState('auth')
+        return
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json()
+      setEntries(Array.isArray(data) ? data : data.results ?? [])
+      setState('ready')
+    } catch {
+      setState('error')
+    }
+  }, [])
+
+  // با هر تغییر کاربر (ورود، خروج، تغییر حساب) داده‌ها دوباره و فقط برای همان کاربر گرفته می‌شوند
+  const username = user?.username ?? null
+  useEffect(() => {
+    if (!ready) return
+    setEntries([])
+    setEditing(null)
+    setConfirmId(null)
+    setActionError('')
+    if (!username) {
+      setState('auth')
+      return
+    }
+    setState('loading')
+    load()
+  }, [ready, username, load])
+
+  const reload = () => {
+    setActionError('')
+    setState('loading')
+    load()
+  }
+
+  const handleUnauthorized = async () => {
+    setActionError('اجازه‌ی انجام این کار نیست؛ دوباره وارد شوید یا صفحه را بارگذاری کنید.')
+    await refreshUser()
+  }
+
+  const deleteEntry = async (id) => {
+    setBusyId(id)
+    setActionError('')
+    try {
+      const res = await fetch(`${API_URL}${id}/`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: { 'X-CSRFToken': getCsrf() },
+      })
+      if (res.status === 401 || res.status === 403) {
+        await handleUnauthorized()
+        return
+      }
+      // 404 یعنی قبلاً حذف شده؛ در هر دو حالت از جدول برداشته می‌شود
+      if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`)
+      setEntries((prev) => prev.filter((e) => e.id !== id))
+    } catch {
+      setActionError('حذف انجام نشد. دوباره تلاش کنید.')
+    } finally {
+      setBusyId(null)
+      setConfirmId(null)
+    }
+  }
+
+  const onSaved = (updated) => {
+    setEntries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)))
+    setEditing(null)
+  }
+
+  const consumption = useMemo(() => consumptionById(entries), [entries])
+
+  // جدول: جدیدترین بالا
+  const rows = useMemo(
+    () =>
+      [...entries].sort(
+        (a, b) =>
+          (b.fuel_date || '').localeCompare(a.fuel_date || '') || (b.id ?? 0) - (a.id ?? 0)
+      ),
+    [entries]
+  )
+
+  if (!ready || state === 'loading') {
+    return (
+      <div className="card card-flush mb-5 mb-xl-10">
+        <div className="card-body text-center text-gray-500 py-15">در حال بارگذاری…</div>
+      </div>
+    )
+  }
+
+  if (state === 'auth') {
+    return (
+      <div className="card card-flush mb-5 mb-xl-10">
+        <div className="card-body text-center py-15">
+          <p className="text-gray-600 fs-5 mb-5">برای مشاهده‌ی اطلاعات باید وارد شوید یا ثبت‌نام کنید.</p>
+          <button type="button" className="btn btn-primary" onClick={() => requireAuth()}>
+            ورود / ثبت‌نام
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (state === 'error') {
+    return (
+      <div className="card card-flush mb-5 mb-xl-10">
+        <div className="card-body text-center py-15">
+          <p className="text-gray-600 fs-5 mb-5">
+            دریافت اطلاعات از سرور انجام نشد. مطمئن شوید سرور جنگو اجرا است.
+          </p>
+          <button type="button" className="btn btn-primary" onClick={reload}>تلاش دوباره</button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {/* پیام موفقیت: بالای بخش سوابق */}
+      {flash && (
+        <div className="alert alert-success d-flex align-items-center p-4 mb-5" role="status">
+          <span className="flex-grow-1 fw-semibold">{flash}</span>
+          <button type="button" className="btn-close" aria-label="بستن پیام" onClick={() => setFlash('')} />
+        </div>
+      )}
+      {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
+
+      <div className="card card-flush mb-5 mb-xl-10">
+        <div className="card-header pt-7">
+          <h3 className="card-title align-items-start flex-column">
+            <span className="card-label fw-bold text-gray-900">سوابق سوخت‌گیری</span>
+            <span className="text-gray-500 mt-1 fw-semibold fs-6">
+              مجموع {nf(rows.length)} سوخت‌گیری ثبت شده است
+            </span>
+          </h3>
+          <div className="card-toolbar">
+            <Link to="/fuel/new" className="btn btn-sm btn-primary">ثبت سوخت‌گیری جدید</Link>
+          </div>
+        </div>
+
+        <div className="card-body">
+          {rows.length === 0 ? (
+            <p className="text-center text-gray-500 py-10 mb-0">هنوز سوخت‌گیری ثبت نشده است.</p>
+          ) : (
+            <div className="table-responsive">
+              <table className="table align-middle table-row-dashed fs-6 gy-3">
+                <thead>
+                  <tr className="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
+                    <th className="min-w-125px">تاریخ سوخت‌گیری</th>
+                    <th className="min-w-125px">ماشین</th>
+                    <th className="text-end pe-3 min-w-100px">کیلومتر</th>
+                    <th className="text-end pe-3 min-w-75px">لیتر</th>
+                    <th className="text-end pe-3 min-w-100px">قیمت هر لیتر</th>
+                    <th className="text-end pe-3 min-w-125px">مبلغ ({CURRENCY})</th>
+                    <th className="text-end pe-3 min-w-100px">مصرف</th>
+                    <th className="text-end pe-0 min-w-100px">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody className="fw-bold text-gray-600">
+                  {rows.map((r) => {
+                    const c = consumption.get(r.id)
+                    const zone = c === undefined ? null : zoneOf(c)
+                    return (
+                      <tr key={r.id}>
+                        <td className="text-gray-900">{fmtDate(r.fuel_date)}</td>
+                        <td>{r.car_name ?? '—'}</td>
+                        <td className="text-end">{r.odo == null ? '—' : nf(r.odo)}</td>
+                        <td className="text-end">{r.litre == null ? '—' : nf(r.litre, 2)}</td>
+                        <td className="text-end">{r.price_per_litre == null ? '—' : nf(r.price_per_litre)}</td>
+                        <td className="text-end">{r.price == null ? '—' : nf(r.price)}</td>
+                        <td className="text-end">
+                          {zone ? (
+                            <span className={`badge py-3 px-4 fs-7 ${BADGE[zone.key]}`}>
+                              {nf(c, 1)} · {zone.label}
+                            </span>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
+                        <td className="text-end pe-0 text-nowrap">
+                          {confirmId === r.id ? (
+                            <span className="d-inline-flex align-items-center gap-2">
+                              <span className="text-danger fs-7 fw-bold">حذف شود؟</span>
+                              <button type="button" className="btn btn-sm btn-danger py-1 px-3"
+                                      disabled={busyId === r.id} onClick={() => deleteEntry(r.id)}>
+                                {busyId === r.id ? '…' : 'بله'}
+                              </button>
+                              <button type="button" className="btn btn-sm btn-light py-1 px-3"
+                                      disabled={busyId === r.id} onClick={() => setConfirmId(null)}>
+                                خیر
+                              </button>
+                            </span>
+                          ) : (
+                            <span className="d-inline-flex gap-1">
+                              <button type="button" className="btn btn-icon btn-sm btn-light-primary w-30px h-30px"
+                                      title="ویرایش" aria-label={`ویرایش سوخت‌گیری ${fmtDate(r.fuel_date)}`}
+                                      onClick={() => setEditing(r)}>
+                                <Pencil size={14} />
+                              </button>
+                              <button type="button" className="btn btn-icon btn-sm btn-light-danger w-30px h-30px"
+                                      title="حذف" aria-label={`حذف سوخت‌گیری ${fmtDate(r.fuel_date)}`}
+                                      onClick={() => {
+                                        setActionError('')
+                                        setConfirmId(r.id)
+                                      }}>
+                                <Trash2 size={14} />
+                              </button>
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {editing && (
+        <EditFuelModal
+          entry={editing}
+          cars={cars}
+          onClose={() => setEditing(null)}
+          onSaved={onSaved}
+          onUnauthorized={handleUnauthorized}
+        />
+      )}
+    </>
+  )
+}

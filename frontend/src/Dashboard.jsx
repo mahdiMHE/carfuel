@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Check, Pencil, RefreshCw, Trash2, X } from 'lucide-react'
 import Gauge, { GAUGE, zoneOf } from './Gauge'
 import { computeStats } from './fuelStats'
 import EditFuelModal from './EditFuelModal'
@@ -75,6 +76,27 @@ export default function Dashboard() {
   const [confirmId, setConfirmId] = useState(null) // ردیفی که منتظر تأیید حذف است
   const [busyId, setBusyId] = useState(null) // ردیفی که درخواست حذفش در حال انجام است
   const [actionError, setActionError] = useState('')
+
+  // پیام موفقیت بعد از ذخیره‌ی سوخت‌گیری (از صفحه‌ی فرم با state روتر می‌آید)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [flash, setFlash] = useState(() =>
+    location.state?.saved ? 'سوخت‌گیری با موفقیت ذخیره شد.' : ''
+  )
+
+  // state را از تاریخچه پاک می‌کنیم تا با رفرش یا دکمه‌ی برگشت، پیام دوباره نمایش داده نشود
+  useEffect(() => {
+    if (location.state?.saved) {
+      navigate(location.pathname + location.search, { replace: true, state: null })
+    }
+  }, [location, navigate])
+
+  // پیام بعد از ۶ ثانیه (از لحظه‌ی نمایش جدول) خودکار بسته می‌شود
+  useEffect(() => {
+    if (!flash || state !== 'ready') return undefined
+    const timer = setTimeout(() => setFlash(''), 6000)
+    return () => clearTimeout(timer)
+  }, [flash, state])
 
   const load = useCallback(async () => {
     try {
@@ -198,6 +220,16 @@ export default function Dashboard() {
       <div className="dash-grid">
         {/* جدول (سمت راست) */}
         <div className="dash-card">
+          {flash && (
+            <div className="dash-flash" role="status">
+              <Check size={16} aria-hidden="true" />
+              <span>{flash}</span>
+              <button type="button" onClick={() => setFlash('')} aria-label="بستن پیام">
+                <X size={14} />
+              </button>
+            </div>
+          )}
+
           <div className="dash-card-head">
             <h2>سوابق سوخت‌گیری</h2>
             <button type="button" className="dash-icon-btn" onClick={reload} aria-label="بارگذاری مجدد">

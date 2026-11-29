@@ -1,33 +1,35 @@
-#from django.shortcuts import render
-#from django.http import HttpResponse
-
-# Create your views here.
-#def fuel_index(request):
-#    return render(request, 'fuel_form.html')
-
-#def fuel_save(request):
-#    return HttpResponse(f'you Madein! {request}')
-
 from rest_framework import generics
-from .models import fuel
-from .serializers import FuelEntrySerializer
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
+from django.db.models import Count
+from rest_framework import generics
+
+from .models import Car, fuel
+from .serializers import CarSerializer, FuelEntrySerializer
 
 class FuelEntryListCreate(generics.ListCreateAPIView):
-    queryset = fuel.objects.order_by("-fuel_date")
     serializer_class = FuelEntrySerializer
     authentication_classes = [SessionAuthentication]
     permission_classes = [IsAuthenticated]
+
     def get_queryset(self):
-        # هر کاربر فقط رکوردهای خودش را ببیند
-        return fuel.objects.filter(user=self.request.user)
+        # هر کاربر فقط رکوردهای خودش؛ select_related برای نمایش نام ماشین بدون کوئری اضافه
+        return fuel.objects.filter(user=self.request.user).select_related('car')
 
     def perform_create(self, serializer):
-        # کاربر فعلی به رکورد وصل می‌شود
         serializer.save(user=self.request.user)
 
+
 class FuelEntryDetail(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = FuelEntrySerializer
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+    http_method_names = ['patch', 'delete', 'options']
+
+    def get_queryset(self):
+        return fuel.objects.filter(user=self.request.user).select_related('car')
+
+
     serializer_class = FuelEntrySerializer
     authentication_classes = [SessionAuthentication]
     permission_classes = [IsAuthenticated]
@@ -36,3 +38,29 @@ class FuelEntryDetail(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         # فقط رکوردهای خود کاربر؛ شناسه‌ی رکورد دیگران ۴۰۴ می‌دهد
         return fuel.objects.filter(user=self.request.user)
+
+# ---- مدیریت ماشین‌ها (جدید) ----
+class CarListCreate(generics.ListCreateAPIView):
+    serializer_class = CarSerializer
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return (
+            Car.objects.filter(user=self.request.user)
+            .annotate(fuel_count=Count('fuel_entries'))
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class CarDetail(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = CarSerializer
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+    http_method_names = ['patch', 'delete', 'options']
+
+    def get_queryset(self):
+        # ماشین دیگران ۴۰۴ می‌دهد
+        return Car.objects.filter(user=self.request.user)

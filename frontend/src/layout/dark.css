@@ -1,0 +1,148 @@
+/*
+  حالت تاریک برای بخش‌هایی که خودمان نوشته‌ایم (فرم، داشبورد، مودال‌ها، تقویم).
+  همه‌ی قانون‌ها زیر html[data-bs-theme="dark"] هستند، پس حالت روشن را عوض نمی‌کنند.
+  رنگ‌ها را از همین متغیرها می‌توانید تغییر دهید.
+*/
+html[data-bs-theme="dark"] {
+  --fx-card: #1e1e2d;
+  --fx-surface: #2b2b40;
+  --fx-surface-2: #323248;
+  --fx-border: #323248;
+  --fx-text: #e4e6ef;
+  --fx-heading: #f5f6fa;
+  --fx-muted: #9a9fb4;
+  --fx-faint: #7e8299;
+  --fx-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  --ink: var(--fx-text);
+  --muted: var(--fx-muted);
+}
+
+/* ---------------- فرم ثبت و ویرایش ---------------- */
+html[data-bs-theme="dark"] .form-card {
+  background: var(--fx-card);
+  border-color: var(--fx-border);
+  box-shadow: var(--fx-shadow);
+  color: var(--fx-text);
+}
+html[data-bs-theme="dark"] .form-card h1 { color: var(--fx-heading); }
+html[data-bs-theme="dark"] .form-card .sub { color: var(--fx-muted); }
+html[data-bs-theme="dark"] .form-label { color: #c9ccd9; }
+
+html[data-bs-theme="dark"] .field .form-control,
+html[data-bs-theme="dark"] .field .form-select {
+  background-color: var(--fx-surface);
+  border-color: #3a3b52;
+  color: var(--fx-text);
+}
+html[data-bs-theme="dark"] .field .form-control::placeholder { color: var(--fx-faint); }
+html[data-bs-theme="dark"] .field .form-control:focus,
+html[data-bs-theme="dark"] .field .form-select:focus {
+  background-color: var(--fx-surface-2);
+  border-color: #2f7bff;
+  color: #fff;
+}
+html[data-bs-theme="dark"] .field .icon { color: var(--fx-faint); }
+html[data-bs-theme="dark"] .form-select option { background: var(--fx-surface); color: var(--fx-text); }
+/* فلش لیست بازشو (فلش پیش‌فرض Bootstrap تیره است) */
+html[data-bs-theme="dark"] .field .form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23adb5bd' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+/* ---------------- داشبورد ---------------- */
+html[data-bs-theme="dark"] .dash { color: var(--fx-text); }
+html[data-bs-theme="dark"] .dash-card {
+  background: var(--fx-card);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .35);
+}
+html[data-bs-theme="dark"] .dash-card h2 { color: var(--fx-heading); }
+html[data-bs-theme="dark"] .dash-card-head { border-bottom-color: var(--fx-border); }
+html[data-bs-theme="dark"] .dash-icon-btn { background: var(--fx-surface); color: #c9ccd9; }
+html[data-bs-theme="dark"] .dash-icon-btn:hover { background: var(--fx-surface-2); }
+
+html[data-bs-theme="dark"] .dash-table th {
+  background: var(--fx-card);
+  color: var(--fx-muted);
+  border-bottom-color: var(--fx-border);
+}
+html[data-bs-theme="dark"] .dash-table td { border-bottom-color: var(--fx-border); }
+html[data-bs-theme="dark"] .dash-table tbody tr:hover { background: #252538; }
+html[data-bs-theme="dark"] .dash-empty,
+html[data-bs-theme="dark"] .dash-message { color: var(--fx-muted); }
+
+/* عقربه */
+html[data-bs-theme="dark"] .gauge-value { color: var(--fx-heading); }
+html[data-bs-theme="dark"] .gauge-unit,
+html[data-bs-theme="dark"] .gauge-note { color: var(--fx-muted); }
+html[data-bs-theme="dark"] .gauge-legend { color: var(--fx-faint); }
+html[data-bs-theme="dark"] .gauge-label { fill: var(--fx-muted); }
+html[data-bs-theme="dark"] .gauge-svg path { stroke: var(--fx-card); }
+html[data-bs-theme="dark"] .gauge-needle path { fill: var(--fx-text); stroke: none; }
+html[data-bs-theme="dark"] .gauge-svg g > circle:nth-of-type(1) { fill: var(--fx-text); }
+html[data-bs-theme="dark"] .gauge-svg g > circle:nth-of-type(2) { fill: var(--fx-card); }
+html[data-bs-theme="dark"] .gauge-badge--green { background: rgba(127, 176, 143, .18); color: #9bd3ae; }
+html[data-bs-theme="dark"] .gauge-badge--yellow { background: rgba(246, 196, 83, .16); color: #f6d27a; }
+html[data-bs-theme="dark"] .gauge-badge--red { background: rgba(232, 85, 58, .18); color: #ff9a85; }
+
+/* دکمه‌های ردیف، پیام‌ها */
+html[data-bs-theme="dark"] .dash-row-btn { color: var(--fx-muted); }
+html[data-bs-theme="dark"] .dash-row-btn:hover { background: var(--fx-surface); color: #fff; }
+html[data-bs-theme="dark"] .dash-row-btn--danger:hover { background: rgba(232, 85, 58, .18); color: #ff8a75; }
+html[data-bs-theme="dark"] .dash-confirm { color: #ff8a75; }
+html[data-bs-theme="dark"] .dash-confirm .no { background: var(--fx-surface); color: #c9ccd9; }
+html[data-bs-theme="dark"] .dash-action-error { background: rgba(232, 85, 58, .16); color: #ff9a85; }
+html[data-bs-theme="dark"] .dash-flash { background: rgba(47, 157, 98, .18); color: #7fd6a4; }
+html[data-bs-theme="dark"] .dash-flash button:hover { background: rgba(127, 214, 164, .18); }
+
+/* ---------------- مودال‌های ورود/ثبت‌نام و ویرایش ---------------- */
+html[data-bs-theme="dark"] .auth-overlay { background: rgba(0, 0, 0, .6); }
+html[data-bs-theme="dark"] .auth-modal {
+  background: var(--fx-card);
+  color: var(--fx-text);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .6);
+}
+html[data-bs-theme="dark"] .auth-close { background: var(--fx-surface); color: #c9ccd9; }
+html[data-bs-theme="dark"] .auth-close:hover:not(:disabled) { background: var(--fx-surface-2); }
+html[data-bs-theme="dark"] .auth-sub { color: var(--fx-muted); }
+html[data-bs-theme="dark"] .auth-label { color: #c9ccd9; }
+html[data-bs-theme="dark"] .auth-input {
+  background: var(--fx-surface);
+  border-color: #3a3b52;
+  color: var(--fx-text);
+}
+html[data-bs-theme="dark"] .auth-input:focus { background: var(--fx-surface-2); border-color: #2f7bff; }
+html[data-bs-theme="dark"] .auth-hint--muted { color: var(--fx-muted); }
+html[data-bs-theme="dark"] .auth-hint--good { color: #7fd6a4; }
+html[data-bs-theme="dark"] .auth-hint--bad { color: #ff8a75; }
+html[data-bs-theme="dark"] .auth-error { background: rgba(232, 85, 58, .16); color: #ff9a85; }
+html[data-bs-theme="dark"] .auth-tabs { background: var(--fx-surface); }
+html[data-bs-theme="dark"] .auth-tab { color: var(--fx-muted); }
+html[data-bs-theme="dark"] .auth-tab[aria-selected="true"] {
+  background: #3a3b52;
+  color: #fff;
+  box-shadow: none;
+}
+html[data-bs-theme="dark"] .auth-pw-toggle { color: var(--fx-faint); }
+html[data-bs-theme="dark"] .auth-pw-toggle:hover { background: var(--fx-surface-2); color: #c9ccd9; }
+html[data-bs-theme="dark"] .auth-switch { color: var(--fx-muted); }
+
+/* ---------------- تقویم شمسی (react-multi-date-picker) ---------------- */
+html[data-bs-theme="dark"] .rmdp-wrapper {
+  background-color: var(--fx-card);
+  color: var(--fx-text);
+}
+html[data-bs-theme="dark"] .rmdp-shadow { box-shadow: 0 0 8px rgba(0, 0, 0, .6); }
+html[data-bs-theme="dark"] .rmdp-border { border-color: #3a3b52; }
+html[data-bs-theme="dark"] .rmdp-header-values,
+html[data-bs-theme="dark"] .rmdp-header-values span { color: var(--fx-text); }
+html[data-bs-theme="dark"] .rmdp-week-day { color: #6ea0ff; }
+html[data-bs-theme="dark"] .rmdp-wrapper .rmdp-day { color: var(--fx-text); }
+html[data-bs-theme="dark"] .rmdp-wrapper .rmdp-day.rmdp-disabled { color: #5c6078; }
+html[data-bs-theme="dark"] .rmdp-arrow { border-color: var(--fx-text); }
+html[data-bs-theme="dark"] .rmdp-arrow-container:hover {
+  background-color: var(--fx-surface);
+  box-shadow: none;
+}
+html[data-bs-theme="dark"] .rmdp-ym .rmdp-day span,
+html[data-bs-theme="dark"] .rmdp-day span { color: inherit; }
+html[data-bs-theme="dark"] .rmdp-day.rmdp-selected span:not(.highlight),
+html[data-bs-theme="dark"] .rmdp-day.rmdp-today span { color: #fff; }

@@ -16,10 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from homepage.views import home_page
+from homepage.views import index_python
+from homepage.views import index_fuel
 from fuel import auth_views
+from fuel import views as fuel_views
 
 urlpatterns = [
+    path('index_python', index_python, name='index_python'),
+    path('index_fuel', index_fuel, name='index_fuel'),
     path('admin/', admin.site.urls),
     path('api/auth/me/', auth_views.me),
     path('api/auth/username-available/', auth_views.username_available),
@@ -27,6 +31,7 @@ urlpatterns = [
     path('api/auth/login/', auth_views.login_view),
     path('api/auth/logout/', auth_views.logout_view),
     path('api/fuel/', include('fuel.urls')),
-    path('', home_page, name='home_page'),
+    path('api/cars/', fuel_views.CarListCreate.as_view()),
+    path('api/cars/<int:pk>/', fuel_views.CarDetail.as_view()),
 
 ]

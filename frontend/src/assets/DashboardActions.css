@@ -53,6 +53,41 @@
 
 .edit-modal { width: min(100%, 440px); }
 
+/* پیام موفقیت بالای سوابق */
+.dash-flash {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #e4f1e8;
+  color: #2f7a4f;
+  font-size: .88rem;
+  font-weight: 600;
+  animation: dash-flash-in .25s ease-out;
+}
+.dash-flash span { flex: 1; }
+.dash-flash button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.dash-flash button:hover { background: rgba(47, 122, 79, .15); }
+.dash-flash button:focus-visible { outline: 3px solid rgba(47, 123, 255, .35); outline-offset: 2px; }
+
+@keyframes dash-flash-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dash-row-btn { transition: none; }
+  .dash-flash { animation: none; }
 }

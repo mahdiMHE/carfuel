@@ -1,0 +1,35 @@
+/*
+  فونت فارسی در صفحه‌های داخل قالب Metronic.
+  CSS قالب فونت Inter را روی :root و body می‌گذارد و چون دیرتر لود می‌شود، فونت پروژه را
+  override می‌کند. انتخاب‌گر با #kt_app_body (شناسه) اولویت بالاتری دارد، پس ترتیب لود مهم نیست.
+*/
+body#kt_app_body {
+  --bs-body-font-family: "Vazirmatn", "Vazirmatn Variable", Tahoma, sans-serif;
+  --bs-font-sans-serif: "Vazirmatn", "Vazirmatn Variable", Tahoma, sans-serif;
+  font-family: var(--bs-body-font-family);
+}
+
+body#kt_app_body :is(button, input, select, textarea, h1, h2, h3, h4, h5, h6, .btn, .menu-link, .badge, .table) {
+  font-family: inherit;
+}
+
+/* دکمه‌ی کاربر پایین سایدبار و آیتم‌های منوی کشویی (button به‌جای a) */
+.kt-user-trigger {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.kt-user-trigger:focus-visible { outline: 3px solid rgba(47, 123, 255, .35); outline-offset: 4px; border-radius: 8px; }
+
+.kt-menu-btn {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: start;
+}

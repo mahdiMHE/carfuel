@@ -13,10 +13,6 @@
  body {
   font-family: var(--bs-body-font-family);
   color: var(--ink);
-  background:
-    radial-gradient(120% 60% at 85% 35%, rgba(255, 196, 150, .75) 0%, rgba(255, 196, 150, 0) 60%),
-    radial-gradient(90% 50% at 10% 20%, rgba(240, 170, 170, .45) 0%, rgba(240, 170, 170, 0) 60%),
-    linear-gradient(180deg, #aeb6cf 0%, #c9c3d6 40%, #dfe3ec 62%, #c3cbda 100%);
   background-attachment: fixed;
 }
     .form-card {
