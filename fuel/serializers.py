@@ -1,18 +1,19 @@
-from django.db.models import FloatField, Sum, Value
+from django.db.models import IntegerField,FloatField, Sum, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Car, fuel as Fuel
+from .models import Car, Card, fuel as Fuel
 
 
 class CarSerializer(serializers.ModelSerializer):
     fuel_count = serializers.SerializerMethodField()
     total_litres = serializers.SerializerMethodField()
+    total_price = serializers.SerializerMethodField()
 
     class Meta:
         model = Car
-        fields = ['id', 'name', 'fuel_count', 'total_litres', 'created_at']
+        fields = ['id', 'name', 'fuel_count', 'total_litres', 'total_price', 'created_at']
         read_only_fields = ['id', 'created_at']
         extra_kwargs = {
             'name': {
@@ -39,6 +40,15 @@ class CarSerializer(serializers.ModelSerializer):
             )['total']
         return round(total, 2)
 
+    def get_total_price(self, obj):
+        # مجموع هزینه سوخت‌گیری‌های این ماشین؛ در لیست با annotate محاسبه شده
+        total = getattr(obj, 'total_price', None)
+        if total is None:
+            total = obj.fuel_entries.aggregate(
+                total=Coalesce(Sum('price'), Value(0), output_field=IntegerField())
+            )['total']
+        return total
+
     def validate_name(self, value):
         value = ' '.join(value.split())  # فاصله‌های اضافه حذف شود
         if not value:
@@ -51,6 +61,41 @@ class CarSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('ماشینی با این نام قبلاً ثبت کرده‌اید.')
         return value
 
+class CardSerializer(serializers.ModelSerializer):
+    fuel_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Card
+        fields = ['id', 'name', 'fuel_count', 'created_at']
+        read_only_fields = ['id', 'created_at']
+        extra_kwargs = {
+            'name': {
+                'error_messages': {
+                    'required': 'نام کارت سوخت را وارد کنید.',
+                    'blank': 'نام کارت سوخت را وارد کنید.',
+                    'null': 'نام کارت سوخت را وارد کنید.',
+                    'max_length': 'نام کارت سوخت حداکثر ۱۰۰ کاراکتر باشد.',
+                },
+            },
+        }
+
+    def get_fuel_count(self, obj):
+        # در لیست، با annotate محاسبه شده؛ در ساخت/ویرایش مستقیم شمرده می‌شود
+        n = getattr(obj, 'fuel_count', None)
+        return n if n is not None else obj.fuel_entries.count()
+
+
+    def validate_name(self, value):
+        value = ' '.join(value.split())  # فاصله‌های اضافه حذف شود
+        if not value:
+            raise serializers.ValidationError('نام کارت سوخت را وارد کنید.')
+        request = self.context.get('request')
+        duplicates = Card.objects.filter(user=request.user, name__iexact=value)
+        if self.instance is not None:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise serializers.ValidationError('کارت سوختی با این نام قبلاً ثبت کرده‌اید.')
+        return value
 
 class OwnCarField(serializers.PrimaryKeyRelatedField):
     """فقط ماشین‌های خود کاربر قابل انتخاب‌اند؛ شناسه‌ی ماشین دیگران رد می‌شود."""

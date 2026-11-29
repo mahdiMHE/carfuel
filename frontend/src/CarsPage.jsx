@@ -135,21 +135,25 @@ export default function CarsPage() {
               <table className="table align-middle table-row-dashed fs-6 gy-3">
                 <thead>
                   <tr className="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
-                    <th className="min-w-200px">نام ماشین</th>
-                    <th className="text-end pe-3 min-w-125px">تعداد سوخت‌گیری</th>
-                    <th className="text-end pe-3 min-w-125px">مصرف کل</th>
-                    <th className="text-end pe-0 min-w-100px">عملیات</th>
+                    <th className="min-w-100px">نام ماشین</th>
+                    <th className="text-center pe-3 min-w-125px">تعداد سوخت‌گیری</th>
+                    <th className="text-center pe-3 min-w-125px">مصرف کل</th>
+                    <th className="text-center pe-3 min-w-125px">هزینه کل (تومان)</th>
+                    <th className="text-center pe-0 min-w-100px">عملیات</th>
                   </tr>
                 </thead>
                 <tbody className="fw-bold text-gray-600">
                   {cars.map((c) => (
                     <tr key={c.id}>
                       <td className="text-gray-900">{c.name}</td>
-                      <td className="text-end">{nf(c.fuel_count ?? 0)}</td>
-                      <td className="text-end">
+                      <td className="text-center">{nf(c.fuel_count ?? 0)}</td>
+                      <td className="text-center">
                         {nf(c.total_litres ?? 0, 2)} <span className="text-gray-500 fs-7">لیتر</span>
                       </td>
-                      <td className="text-end pe-0 text-nowrap">
+                      <td className="text-center">
+                        {nf(c.total_price ?? 0, 2)} <span className="text-gray-500 fs-7"></span>
+                      </td>
+                      <td className="text-center pe-0 text-nowrap">
                         {confirmId === c.id ? (
                           <span className="d-inline-flex align-items-center gap-2">
                             <span className="text-danger fs-7 fw-bold">حذف شود؟</span>

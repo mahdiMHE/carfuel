@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Car, Gauge, List, LogIn, Menu as MenuIcon, Plus } from 'lucide-react'
+import { Car, CardSim, Gauge, List, LogIn, Menu as MenuIcon, Plus } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { useMediaQuery, useMetronicBody, useStylesheet, useThemeMode } from './metronicHooks'
 import UserDropdown from './UserDropdown'
@@ -16,6 +16,7 @@ const MENU = [
   { to: '/fuel', end: true, label: 'سوابق سوخت‌گیری', Icon: List },
   { to: '/fuel/new', label: 'ثبت سوخت‌گیری', Icon: Plus },
   { to: '/fuel/cars', label: 'مدیریت ماشین‌ها', Icon: Car },
+  { to: '/fuel/cards', label: 'مدیریت کارت ها', Icon: CardSim },
   { to: '/fuel/dashboard', label: 'آمار و مصرف', Icon: Gauge },
 ]
 

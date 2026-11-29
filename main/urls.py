@@ -33,5 +33,7 @@ urlpatterns = [
     path('api/fuel/', include('fuel.urls')),
     path('api/cars/', fuel_views.CarListCreate.as_view()),
     path('api/cars/<int:pk>/', fuel_views.CarDetail.as_view()),
+    path('api/cards/', fuel_views.CardListCreate.as_view()),
+    path('api/cards/<int:pk>/', fuel_views.CardDetail.as_view()),
 
 ]

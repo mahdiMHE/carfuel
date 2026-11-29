@@ -1,8 +1,14 @@
 from django.contrib import admin
-from fuel.models import Car, fuel
+from fuel.models import Car, fuel, Card
 
 @admin.register(Car)
 class CarAdmin(admin.ModelAdmin):
+    list_display = ('name', 'user', 'created_at')
+    list_filter = ('user',)
+    search_fields = ('name', 'user__username')
+
+@admin.register(Card)
+class CardAdmin(admin.ModelAdmin):
     list_display = ('name', 'user', 'created_at')
     list_filter = ('user',)
     search_fields = ('name', 'user__username')

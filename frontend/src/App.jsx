@@ -3,6 +3,7 @@ import MetronicLayout from './layout/MetronicLayout'
 import FuelRecords from './FuelRecords'
 import FuelForm from './FuelForm'
 import CarsPage from './CarsPage'
+import CardsPage from './card/CardsPage'
 import Dashboard from './Dashboard'
 
 export default function App() {
@@ -13,6 +14,7 @@ export default function App() {
         <Route index element={<FuelRecords />} />
         <Route path="new" element={<FuelForm />} />
         <Route path="cars" element={<CarsPage />} />
+        <Route path="cards" element={<CardsPage />} />
         <Route path="dashboard" element={<Dashboard />} />
       </Route>
       <Route path="*" element={<p style={{ padding: 24 }}>صفحه پیدا نشد.</p>} />
