@@ -1,4 +1,5 @@
-from django.db.models import Count, FloatField, Sum, Value
+from django.apps import apps
+from django.db.models import Count, FloatField, IntegerField, OuterRef, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from rest_framework import generics
 from rest_framework.authentication import SessionAuthentication
@@ -15,6 +16,25 @@ def totals():
         'total_litres': Coalesce(Sum('fuel_entries__litre'), Value(0.0), output_field=FloatField()),
         'total_price': Coalesce(Sum('fuel_entries__price'), Value(0.0), output_field=FloatField()),
     }
+
+
+def service_count():
+    """تعداد سرویس‌های ماشین (اپ service). با Subquery حساب می‌شود، نه با Count('services')،
+    چون join دوم روی همان کوئری، مجموع لیتر و مبلغ سوخت‌گیری را چند برابر می‌کرد.
+    مدل با apps.get_model گرفته می‌شود تا fuel مستقیماً service را import نکند."""
+    try:
+        Service = apps.get_model('service', 'Service')
+    except LookupError:  # اپ service نصب نیست
+        return Value(0, output_field=IntegerField())
+    return Coalesce(
+        Subquery(
+            Service.objects.filter(car=OuterRef('pk')).order_by().values('car')
+            .annotate(n=Count('pk')).values('n')[:1],
+            output_field=IntegerField(),
+        ),
+        Value(0),
+        output_field=IntegerField(),
+    )
 
 
 # ---------------- سوخت‌گیری ----------------
@@ -49,7 +69,7 @@ class CarListCreate(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Car.objects.filter(user=self.request.user).annotate(**totals())
+        return Car.objects.filter(user=self.request.user).annotate(**totals(), service_count=service_count())
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

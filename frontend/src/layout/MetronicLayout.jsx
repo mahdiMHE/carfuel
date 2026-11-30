@@ -6,6 +6,7 @@ import { useMediaQuery, useMetronicBody, useStylesheet, useThemeMode } from './m
 import UserDropdown from './UserDropdown'
 import './layout.css'
 import './dark.css'
+import { serviceMenu } from '../service/menu'
 
 // فایل‌های قالب از استاتیک جنگو (همان فایل‌هایی که در قالب HTML استفاده می‌کردید)
 const THEME_CSS = '/static/metronic8/demo55/style.bundle.rtl.css'
@@ -13,11 +14,13 @@ const LOGO = '/static/metronic8/demo55/demo55-small.svg'
 
 // منوی سمت راست — برای افزودن صفحه‌ی جدید فقط یک مورد به این لیست اضافه کنید
 const MENU = [
+  { heading: 'سوخت' },
   { to: '/fuel', end: true, label: 'سوابق سوخت‌گیری', Icon: List },
   { to: '/fuel/new', label: 'ثبت سوخت‌گیری', Icon: Plus },
   { to: '/fuel/cars', label: 'مدیریت ماشین‌ها', Icon: Car },
   { to: '/fuel/cards', label: 'مدیریت کارت ها', Icon: CardSim },
   { to: '/fuel/dashboard', label: 'آمار و مصرف', Icon: Gauge },
+  ...serviceMenu,
 ]
 
 export default function MetronicLayout() {
@@ -70,15 +73,15 @@ export default function MetronicLayout() {
                 <img alt="Logo" src={LOGO} className="h-25px" />
               </Link>
             </div>
-
-            <div className="app-navbar flex-lg-grow-1" id="kt_app_header_navbar">
+            {/*<div className="app-navbar flex-lg-grow-1" id="kt_app_header_navbar">
               <div className="app-navbar-item d-flex align-items-stretch flex-lg-grow-1 me-1 me-lg-0" />
-              <div className="app-navbar-item ms-1 ms-md-3">
-                <Link to="/fuel/new" className="btn btn-sm btn-primary">
-                  ثبت سوخت‌گیری
-                </Link>
-              </div>
-            </div>
+                <div className="app-navbar-item ms-1 ms-md-3">
+                  <Link to="/fuel/new" className="btn btn-sm btn-primary">
+                    ثبت سوخت‌گیری
+                  </Link>
+                </div>
+            </div> */}
+            
           </div>
         </div>
 
@@ -116,20 +119,28 @@ export default function MetronicLayout() {
                   id="kt_app_sidebar_menu"
                   data-kt-menu="true"
                 >
-                  {MENU.map(({ to, end, label, Icon }) => (
-                    <div className="menu-item" key={to}>
-                      <NavLink
-                        to={to}
-                        end={end}
-                        className={({ isActive }) => `menu-link${isActive ? ' active' : ''}`}
-                      >
-                        <span className="menu-icon">
-                          <Icon size={20} />
-                        </span>
-                        <span className="menu-title">{label}</span>
-                      </NavLink>
-                    </div>
-                  ))}
+                  {MENU.map((item) =>
+                    item.heading ? (
+                      <div className="menu-item pt-5" key={`heading-${item.heading}`}>
+                        <div className="menu-content">
+                          <span className="menu-heading fw-bold text-uppercase fs-7">{item.heading}</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="menu-item" key={item.to}>
+                        <NavLink
+                          to={item.to}
+                          end={item.end}
+                          className={({ isActive }) => `menu-link${isActive ? ' active' : ''}`}
+                        >
+                          <span className="menu-icon">
+                            <item.Icon size={20} />
+                          </span>
+                          <span className="menu-title">{item.label}</span>
+                        </NavLink>
+                      </div>
+                    )
+                  )}
                 </div>
               </div>
             </div>

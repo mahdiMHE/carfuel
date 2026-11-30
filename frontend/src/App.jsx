@@ -5,6 +5,7 @@ import FuelForm from './FuelForm'
 import CarsPage from './CarsPage'
 import CardsPage from './card/CardsPage'
 import Dashboard from './Dashboard'
+import ServiceRoutes from './service/ServiceRoutes'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="cars" element={<CarsPage />} />
         <Route path="cards" element={<CardsPage />} />
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="services/*" element={<ServiceRoutes />} />
       </Route>
       <Route path="*" element={<p style={{ padding: 24 }}>صفحه پیدا نشد.</p>} />
     </Routes>

@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'homepage.apps.HomepageConfig',
     'fuel.apps.FuelConfig',
+    'service.apps.ServiceConfig',
     'rest_framework'
 
 ]

@@ -73,10 +73,11 @@ class CarSerializer(FuelTotalsMixin, serializers.ModelSerializer):
     fuel_count = serializers.SerializerMethodField()
     total_litres = serializers.SerializerMethodField()
     total_price = serializers.SerializerMethodField()
+    service_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Car
-        fields = ['id', 'name', 'fuel_count', 'total_litres', 'total_price', 'created_at']
+        fields = ['id', 'name', 'fuel_count', 'total_litres', 'total_price', 'service_count', 'created_at']
         read_only_fields = ['id', 'created_at']
         extra_kwargs = {
             'name': {
@@ -88,6 +89,15 @@ class CarSerializer(FuelTotalsMixin, serializers.ModelSerializer):
                 },
             },
         }
+
+    def get_service_count(self, obj):
+        # تعداد سرویس‌های ماشین (برای هشدار هنگام حذف). در لیست با annotate می‌آید؛
+        # وگرنه از related_name='services' اپ service شمرده می‌شود (اگر آن اپ نصب نباشد، ۰)
+        n = getattr(obj, 'service_count', None)
+        if n is not None:
+            return n
+        services = getattr(obj, 'services', None)
+        return services.count() if services is not None else 0
 
     def validate_name(self, value):
         return clean_name(
