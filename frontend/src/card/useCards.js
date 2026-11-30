@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 
-export const CARS_URL = '/api/cards/'
+export const CARDS_URL = '/api/cards/'
 
 /**
- * فهرست ماشین‌های کاربر فعلی.
+ * فهرست کارت‌های سوخت کاربر فعلی.
  * status: 'idle' | 'loading' | 'ready' | 'auth' (وارد نشده) | 'error'
  */
 export function useCards() {
@@ -15,7 +15,7 @@ export function useCards() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(CARS_URL, { credentials: 'same-origin' })
+      const res = await fetch(CARDS_URL, { credentials: 'same-origin' })
       if (res.status === 401 || res.status === 403) {
         setCards([])
         setStatus('auth')

@@ -1,7 +1,8 @@
 import { useEffect, useId, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Banknote, CalendarDays, Car as CarIcon, Droplet, Gauge, Pencil, Tag, X } from 'lucide-react'
+import { Banknote, CalendarDays, Car as CarIcon, CreditCard as CardIcon, Droplet, Gauge, Pencil, Tag, X } from 'lucide-react'
 import { getCsrf } from './auth/csrf'
+import { applyCardChange, applyCarChange, cardLabel, groupCards } from './card/cardCar'
 import {
   DatePicker, persian, persian_fa, PRICES, toDigits, fmt, toGregorianString, fromGregorianString,
 } from './fuelShared'
@@ -24,6 +25,8 @@ function Field({ id, label, icon, error, select, children }) {
 
 const initialForm = (entry) => ({
   car: entry.car == null ? '' : String(entry.car),
+  card: entry.card == null ? '' : String(entry.card),
+  cardManual: true, // در ویرایش، کارت ثبت‌شده با تغییر ماشین خودکار عوض نمی‌شود
   odo: entry.odo == null ? '' : fmt(String(entry.odo)),
   litre: entry.litre == null ? '' : String(entry.litre),
   price: entry.price == null ? '' : fmt(String(Math.round(entry.price))),
@@ -31,7 +34,7 @@ const initialForm = (entry) => ({
   fuel_date: fromGregorianString(entry.fuel_date),
 })
 
-export default function EditFuelModal({ entry, cars = [], onClose, onSaved, onUnauthorized }) {
+export default function EditFuelModal({ entry, cars = [], cards = [], onClose, onSaved, onUnauthorized }) {
   const titleId = useId()
   const [form, setForm] = useState(() => initialForm(entry))
   const [errors, setErrors] = useState({})
@@ -72,6 +75,7 @@ export default function EditFuelModal({ entry, cars = [], onClose, onSaved, onUn
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
         body: JSON.stringify({
           car: form.car ? Number(form.car) : null,
+          card: form.card ? Number(form.card) : null,
           odo: Number(toDigits(form.odo)),
           litre: form.litre,
           price: Number(toDigits(form.price)),
@@ -108,11 +112,19 @@ export default function EditFuelModal({ entry, cars = [], onClose, onSaved, onUn
     entry.car != null && !cars.some((c) => c.id === entry.car)
       ? [{ id: entry.car, name: entry.car_name || `ماشین ${entry.car}` }, ...cars]
       : cars
+
+  // کارت سوخت فعلی رکورد هم همیشه جزو گزینه‌ها باشد (مثلاً وقتی فهرست هنوز لود نشده)
+  const cardOptions =
+    entry.card != null && !cards.some((c) => c.id === entry.card)
+      ? [{ id: entry.card, name: entry.card_name || `کارت ${entry.card}`, car: entry.car, car_name: entry.car_name }, ...cards]
+      : cards
+  // کارت‌های ماشین انتخاب‌شده اول، بعد کارت ماشین‌های دیگر (همه قابل انتخاب‌اند)
+  const { own: ownCards, others: otherCards } = groupCards(cardOptions, form.car)
   const hasFieldErrors = Object.keys(errors).some((k) => k !== 'general' && k !== 'detail')
   const general =
     errors.general ||
     errors.detail ||
-    (hasFieldErrors && !['car', 'odo', 'litre', 'price', 'price_per_litre', 'fuel_date'].some((k) => errors[k])
+    (hasFieldErrors && !['car', 'card', 'odo', 'litre', 'price', 'price_per_litre', 'fuel_date'].some((k) => errors[k])
       ? 'ذخیره انجام نشد. ورودی‌ها را بررسی کنید.'
       : '')
 
@@ -133,9 +145,30 @@ export default function EditFuelModal({ entry, cars = [], onClose, onSaved, onUn
         <form onSubmit={onSubmit}>
           <Field id="edit-car" label="ماشین (اختیاری)" icon={<CarIcon size={18} />} error={err('car')} select>
             <select id="edit-car" className="form-select" value={form.car}
-                    onChange={(e) => setForm((f) => ({ ...f, car: e.target.value }))}>
+                    onChange={(e) => setForm((f) => applyCarChange(f, e.target.value, cardOptions))}>
               <option value="">بدون ماشین</option>
               {carOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </Field>
+
+          <Field id="edit-card" label="کارت سوخت (اختیاری)" icon={<CardIcon size={18} />} error={err('card')} select>
+            <select id="edit-card" className="form-select" value={form.card}
+                    onChange={(e) => setForm((f) => applyCardChange(f, e.target.value))}>
+              <option value="">بدون کارت سوخت</option>
+              {ownCards.length > 0 ? (
+                <>
+                  <optgroup label="کارت این ماشین">
+                    {ownCards.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </optgroup>
+                  {otherCards.length > 0 && (
+                    <optgroup label="کارت ماشین‌های دیگر">
+                      {otherCards.map((c) => <option key={c.id} value={c.id}>{cardLabel(c, true)}</option>)}
+                    </optgroup>
+                  )}
+                </>
+              ) : (
+                otherCards.map((c) => <option key={c.id} value={c.id}>{cardLabel(c, true)}</option>)
+              )}
             </select>
           </Field>
 

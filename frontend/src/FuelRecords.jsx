@@ -5,6 +5,7 @@ import { zoneOf } from './Gauge'
 import { consumptionById } from './consumption'
 import EditFuelModal from './EditFuelModal'
 import { useCars } from './useCars'
+import { useCards } from './card/useCards'
 import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
 
@@ -27,6 +28,7 @@ const fmtDate = (s) => {
 export default function FuelRecords() {
   const { user, ready, requireAuth, refreshUser } = useAuth()
   const { cars } = useCars() // برای انتخاب ماشین در مودال ویرایش
+  const { cards } = useCards() // برای انتخاب کارت سوخت در مودال ویرایش
   const [entries, setEntries] = useState([])
   const [state, setState] = useState('loading') // loading | ready | auth | error
 
@@ -207,14 +209,15 @@ export default function FuelRecords() {
               <table className="table align-middle table-row-dashed fs-6 gy-3">
                 <thead>
                   <tr className="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
-                    <th className="min-w-125px">تاریخ سوخت‌گیری</th>
-                    <th className="min-w-125px">ماشین</th>
-                    <th className="text-end pe-3 min-w-100px">کیلومتر</th>
-                    <th className="text-end pe-3 min-w-75px">لیتر</th>
-                    <th className="text-end pe-3 min-w-100px">قیمت هر لیتر</th>
-                    <th className="text-end pe-3 min-w-125px">مبلغ ({CURRENCY})</th>
-                    <th className="text-end pe-3 min-w-100px">مصرف</th>
-                    <th className="text-end pe-0 min-w-100px">عملیات</th>
+                    <th className="min-w-100px">تاریخ سوخت‌گیری</th>
+                    <th className="text-center min-w-125px">ماشین</th>
+                    <th className="text-center min-w-90px">کارت سوخت</th>
+                    <th className="text-center pe-3 min-w-100px">کیلومتر</th>
+                    <th className="text-center pe-3 min-w-75px">لیتر</th>
+                    <th className="text-center pe-3 min-w-100px">قیمت هر لیتر</th>
+                    <th className="text-center pe-3 min-w-125px">مبلغ ({CURRENCY})</th>
+                    <th className="text-center pe-3 min-w-100px">مصرف</th>
+                    <th className="text-center pe-0 min-w-100px">عملیات</th>
                   </tr>
                 </thead>
                 <tbody className="fw-bold text-gray-600">
@@ -224,12 +227,13 @@ export default function FuelRecords() {
                     return (
                       <tr key={r.id}>
                         <td className="text-gray-900">{fmtDate(r.fuel_date)}</td>
-                        <td>{r.car_name ?? '—'}</td>
-                        <td className="text-end">{r.odo == null ? '—' : nf(r.odo)}</td>
-                        <td className="text-end">{r.litre == null ? '—' : nf(r.litre, 2)}</td>
-                        <td className="text-end">{r.price_per_litre == null ? '—' : nf(r.price_per_litre)}</td>
-                        <td className="text-end">{r.price == null ? '—' : nf(r.price)}</td>
-                        <td className="text-end">
+                        <td className="text-center">{r.car_name ?? '—'}</td>
+                        <td className="text-center">{r.card_name ?? '—'}</td>
+                        <td className="text-center">{r.odo == null ? '—' : nf(r.odo)}</td>
+                        <td className="text-center">{r.litre == null ? '—' : nf(r.litre, 2)}</td>
+                        <td className="text-center">{r.price_per_litre == null ? '—' : nf(r.price_per_litre)}</td>
+                        <td className="text-center">{r.price == null ? '—' : nf(r.price)}</td>
+                        <td className="text-center">
                           {zone ? (
                             <span className={`badge py-3 px-4 fs-7 ${BADGE[zone.key]}`}>
                               {nf(c, 1)} · {zone.label}
@@ -238,7 +242,7 @@ export default function FuelRecords() {
                             '—'
                           )}
                         </td>
-                        <td className="text-end pe-0 text-nowrap">
+                        <td className="text-center pe-0 text-nowrap">
                           {confirmId === r.id ? (
                             <span className="d-inline-flex align-items-center gap-2">
                               <span className="text-danger fs-7 fw-bold">حذف شود؟</span>
@@ -283,6 +287,7 @@ export default function FuelRecords() {
         <EditFuelModal
           entry={editing}
           cars={cars}
+          cards={cards}
           onClose={() => setEditing(null)}
           onSaved={onSaved}
           onUnauthorized={handleUnauthorized}

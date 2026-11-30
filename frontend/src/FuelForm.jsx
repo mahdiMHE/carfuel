@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './assets/FuelForm.css'
 import DatePickerImport, { DateObject } from 'react-multi-date-picker'
@@ -6,10 +6,12 @@ import persianImport from 'react-date-object/calendars/persian'
 import persianFaImport from 'react-date-object/locales/persian_fa'
 import gregorianImport from 'react-date-object/calendars/gregorian'
 import gregorianEnImport from 'react-date-object/locales/gregorian_en'
-import { Car as CarIcon, Fuel, Gauge, Droplet, Banknote, Tag, CalendarDays } from 'lucide-react'
+import { Car as CarIcon, CreditCard as CardIcon, Fuel, Gauge, Droplet, Banknote, Tag, CalendarDays } from 'lucide-react'
 import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
 import { useCars } from './useCars'
+import { useCards } from './card/useCards'
+import { applyCardChange, applyCarChange, autoSelectCard, cardLabel, groupCards } from './card/cardCar'
 
 // سازگاری CommonJS با Vite: اگر ماژول به‌صورت { default } آمد، مقدار واقعی را برمی‌گردانیم
 const unwrap = (m) => m?.default ?? m
@@ -23,6 +25,8 @@ const gregorian_en = unwrap(gregorianEnImport)
 // فرم خالی با تاریخ امروز (شمسی)
 const makeEmpty = () => ({
   car: '', // اختیاری
+  card: '', // اختیاری
+  cardManual: false, // کارت را کاربر دستی انتخاب کرده؟ (نه خودکار با انتخاب ماشین)
   odo: '',
   litre: '',
   price: '',
@@ -30,6 +34,7 @@ const makeEmpty = () => ({
   fuel_date: new DateObject({ calendar: persian, locale: persian_fa }),
 })
 const PRICES = [1500, 3000, 5000]
+const CARDS_PATH = '/fuel/cards' // مسیر صفحه‌ی مدیریت کارت‌های سوخت (اگر مسیر شما فرق دارد، عوض کنید)
 
 // ارقام فارسی/عربی -> انگلیسی و حذف کاراکترهای غیر عددی
 const toDigits = (s) =>
@@ -59,6 +64,7 @@ export default function FuelForm() {
   const navigate = useNavigate()
   const { user, requireAuth, refreshUser } = useAuth()
   const { cars, status: carsStatus } = useCars()
+  const { cards, status: cardsStatus } = useCards()
   const [form, setForm] = useState(makeEmpty)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | saving | error
@@ -91,6 +97,7 @@ export default function FuelForm() {
       },
       body: JSON.stringify({
         car: form.car ? Number(form.car) : null,
+        card: form.card ? Number(form.card) : null,
         odo: Number(toDigits(form.odo)),
         litre: form.litre,
         price: Number(toDigits(form.price)),
@@ -137,6 +144,14 @@ export default function FuelForm() {
 
   const err = (k) => errors[k]?.[0]
 
+  // با انتخاب ماشین، کارت همان ماشین پیش‌فرض می‌شود ولی هر کارت دیگری هم قابل انتخاب است
+  const { own: ownCards, others: otherCards } = groupCards(cards, form.car)
+
+  // اگر فهرست کارت‌ها بعد از انتخاب ماشین رسید، کارت همان ماشین پیش‌فرض می‌شود
+  useEffect(() => {
+    setForm((f) => autoSelectCard(f, cards))
+  }, [cards])
+
   return (
     <main className="form-card">
       <div className="brand-mark"><Fuel size={22} /></div>
@@ -157,9 +172,40 @@ export default function FuelForm() {
                }>
           <select id="car" className="form-select" value={form.car}
                   disabled={!user || carsStatus === 'loading'}
-                  onChange={(e) => setForm((f) => ({ ...f, car: e.target.value }))}>
+                  onChange={(e) => setForm((f) => applyCarChange(f, e.target.value, cards))}>
             <option value="">بدون ماشین</option>
             {cars.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </Field>
+
+        <Field id="card" label="کارت سوخت (اختیاری)" icon={<CardIcon size={18} />} error={err('card')} select
+               hint={
+                 !user
+                   ? 'برای انتخاب کارت سوخت ابتدا وارد شوید.'
+                   : cardsStatus === 'ready' && cards.length === 0
+                     ? <>کارت سوختی ثبت نکرده‌اید. <Link to={CARDS_PATH}>افزودن کارت سوخت</Link></>
+                     : form.car && ownCards.length === 0 && cards.length > 0
+                       ? 'برای این ماشین کارت سوختی ثبت نشده؛ می‌توانید از کارت ماشین‌های دیگر استفاده کنید.'
+                       : null
+               }>
+          <select id="card" className="form-select" value={form.card}
+                  disabled={!user || cardsStatus === 'loading'}
+                  onChange={(e) => setForm((f) => applyCardChange(f, e.target.value))}>
+            <option value="">بدون کارت سوخت</option>
+            {ownCards.length > 0 ? (
+              <>
+                <optgroup label="کارت این ماشین">
+                  {ownCards.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </optgroup>
+                {otherCards.length > 0 && (
+                  <optgroup label="کارت ماشین‌های دیگر">
+                    {otherCards.map((c) => <option key={c.id} value={c.id}>{cardLabel(c, true)}</option>)}
+                  </optgroup>
+                )}
+              </>
+            ) : (
+              otherCards.map((c) => <option key={c.id} value={c.id}>{cardLabel(c, true)}</option>)
+            )}
           </select>
         </Field>
 

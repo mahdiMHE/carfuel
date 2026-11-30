@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Pencil, Trash2 } from 'lucide-react'
 import CardModal from './CardModal'
 import { useCards } from './useCards'
+import { useCars } from '../useCars' // فهرست ماشین‌ها برای مودال (اگر useCars.js جای دیگری است، مسیر را عوض کنید)
 import { useAuth } from '../auth/AuthContext'
 import { getCsrf } from '../auth/csrf'
 
@@ -10,6 +11,7 @@ const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigi
 export default function CardsPage() {
   const { requireAuth, refreshUser } = useAuth()
   const { cards, setCards, status, reload } = useCards()
+  const { cars, status: carsStatus } = useCars()
 
   const [modal, setModal] = useState(null) // { card } برای ویرایش، {} برای افزودن
   const [confirmId, setConfirmId] = useState(null)
@@ -136,6 +138,7 @@ export default function CardsPage() {
                 <thead>
                   <tr className="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
                     <th className="min-w-100px">کارت سوخت</th>
+                    <th className="min-w-100px">ماشین</th>
                     <th className="text-center pe-3 min-w-125px">تعداد سوخت‌گیری</th>
                     <th className="text-center pe-3 min-w-125px">مصرف کل</th>
                     <th className="text-center pe-3 min-w-125px">هزینه کل (تومان)</th>
@@ -146,6 +149,7 @@ export default function CardsPage() {
                   {cards.map((c) => (
                     <tr key={c.id}>
                       <td className="text-gray-900">{c.name}</td>
+                      <td>{c.car_name ?? '—'}</td>
                       <td className="text-center">{nf(c.fuel_count ?? 0)}</td>
                       <td className="text-center">
                         {nf(c.total_litres ?? 0, 2)} <span className="text-gray-500 fs-7">لیتر</span>
@@ -170,7 +174,7 @@ export default function CardsPage() {
                           <span className="d-inline-flex gap-1">
                             <button type="button" className="btn btn-icon btn-sm btn-light-primary w-30px h-30px"
                                     title="ویرایش" aria-label={`ویرایش ${c.name}`}
-                                    onClick={() => setModal({ car: c })}>
+                                    onClick={() => setModal({ card: c })}>
                               <Pencil size={14} />
                             </button>
                             <button type="button" className="btn btn-icon btn-sm btn-light-danger w-30px h-30px"
@@ -199,6 +203,8 @@ export default function CardsPage() {
       {modal && (
         <CardModal
           card={modal.card}
+          cars={cars}
+          carsStatus={carsStatus}
           onClose={() => setModal(null)}
           onSaved={onSaved}
           onUnauthorized={handleUnauthorized}
