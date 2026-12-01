@@ -33,3 +33,27 @@ body#kt_app_body :is(button, input, select, textarea, h1, h2, h3, h4, h5, h6, .b
   background: none;
   text-align: start;
 }
+
+@media (max-width: 991.98px) {
+
+  /* لایه تاریک پشت منو */
+  .drawer-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1090 !important;
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  /* خود منو باید بالاتر از لایه تاریک باشد */
+  #kt_app_sidebar {
+    z-index: 1100 !important;
+  }
+
+  /* گزینه‌های منو قابل لمس باشند */
+  #kt_app_sidebar .menu-link {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 1101;
+    touch-action: manipulation;
+  }
+}

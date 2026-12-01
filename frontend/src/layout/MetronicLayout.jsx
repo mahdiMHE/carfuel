@@ -90,14 +90,13 @@ export default function MetronicLayout() {
         {/* ---------- Wrapper ---------- */}
         <div className="app-wrapper flex-column flex-row-fluid" id="kt_app_wrapper">
           {/* پس‌زمینه‌ی تیره‌ی منوی کشویی در موبایل */}
-          {isMobile && drawerOpen && (
-            <div
-              className="drawer-overlay"
-              style={{ zIndex: 109 }}
-              onClick={() => setDrawerOpen(false)}
-              aria-hidden="true"
-            />
-          )}
+{isMobile && drawerOpen && (
+  <div
+    className="drawer-overlay"
+    onClick={() => setDrawerOpen(false)}
+    aria-hidden="true"
+  />
+)}
 
           {/* ---------- Sidebar (سمت راست) ---------- */}
           <div

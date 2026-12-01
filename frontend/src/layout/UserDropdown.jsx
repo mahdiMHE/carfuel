@@ -109,7 +109,7 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
               right: pos.right,
               maxHeight: pos.maxHeight,
               overflowY: 'auto',
-              zIndex: 120, // بالاتر از منوی کشویی موبایل (۱۱۰)
+              zIndex: 1300, // بالاتر از منوی کشویی موبایل (۱۱۰)
               borderRadius: '0.475rem',
               background: 'var(--bs-menu-dropdown-bg-color, #fff)',
               boxShadow: 'var(--bs-menu-dropdown-box-shadow, 0 0 50px 0 rgba(82, 63, 105, .15))',
