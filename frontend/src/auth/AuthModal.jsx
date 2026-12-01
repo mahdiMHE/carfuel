@@ -111,7 +111,7 @@ export default function AuthModal({ onClose, onSuccess }) {
       const data = await res.json().catch(() => ({}))
 
       if (res.ok) {
-        onSuccess({ username: data.username })
+        onSuccess({ username: data.username, first_name: data.first_name ?? '' })
         return
       }
       if (res.status === 403) {

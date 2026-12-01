@@ -74,10 +74,11 @@ class CarSerializer(FuelTotalsMixin, serializers.ModelSerializer):
     total_litres = serializers.SerializerMethodField()
     total_price = serializers.SerializerMethodField()
     service_count = serializers.SerializerMethodField()
+    total_price_service = serializers.SerializerMethodField()
 
     class Meta:
         model = Car
-        fields = ['id', 'name', 'fuel_count', 'total_litres', 'total_price', 'service_count', 'created_at']
+        fields = ['id', 'name', 'fuel_count', 'total_litres', 'total_price', 'service_count', 'total_price_service', 'created_at']
         read_only_fields = ['id', 'created_at']
         extra_kwargs = {
             'name': {
@@ -98,6 +99,17 @@ class CarSerializer(FuelTotalsMixin, serializers.ModelSerializer):
             return n
         services = getattr(obj, 'services', None)
         return services.count() if services is not None else 0
+
+    def get_total_price_service(self, obj):
+        total = getattr(obj, 'total_price_service', None)
+        if total is not None:
+            return total
+        return obj.services.aggregate(
+            total=Coalesce(
+                Sum('price'),
+                Value(0),
+            )
+        )['total'] or 0
 
     def validate_name(self, value):
         return clean_name(

@@ -31,7 +31,9 @@ export function AuthProvider({ children }) {
     try {
       const res = await fetch('/api/auth/me/', { credentials: 'same-origin' })
       const data = await res.json()
-      return applyUser(data.authenticated ? { username: data.username } : null)
+      return applyUser(
+        data.authenticated ? { username: data.username, first_name: data.first_name ?? '' } : null
+      )
     } catch {
       return userRef.current
     }
@@ -80,9 +82,17 @@ export function AuthProvider({ children }) {
     return refreshUser() // وضعیت تازه + کوکی csrftoken تازه
   }, [refreshUser])
 
+  // بعد از ویرایش پروفایل، بدون درخواست دوباره، نام در کل برنامه به‌روز می‌شود
+  const updateUser = useCallback(
+    (patch) => {
+      if (userRef.current) applyUser({ ...userRef.current, ...patch })
+    },
+    [applyUser]
+  )
+
   const value = useMemo(
-    () => ({ user, ready, requireAuth, refreshUser, logout }),
-    [user, ready, requireAuth, refreshUser, logout]
+    () => ({ user, ready, requireAuth, refreshUser, logout, updateUser }),
+    [user, ready, requireAuth, refreshUser, logout, updateUser]
   )
 
   return (

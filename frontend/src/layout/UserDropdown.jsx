@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import { LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import { placeMenu } from './placeMenu'
 
@@ -62,7 +63,8 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
     }
   }, [open])
 
-  const initial = user.username.charAt(0).toUpperCase()
+  const name = user.first_name || ''
+  const initial = (name || user.username).charAt(0).toUpperCase()
 
   return (
     <>
@@ -81,8 +83,17 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
           <span className="symbol-label bg-light-primary text-primary fw-bold fs-5">{initial}</span>
         </span>
         <span className="d-flex flex-column align-items-start justify-content-center ms-3 min-w-0">
-          <span className="text-gray-500 fs-8 fw-semibold">سلام</span>
-          <span className="text-gray-800 fs-7 fw-bold text-truncate mw-100" dir="ltr">@{user.username}</span>
+          {name ? (
+            <>
+              <span className="text-gray-800 fs-7 fw-bold text-truncate mw-100">{name}</span>
+              <span className="text-gray-500 fs-8 fw-semibold text-truncate mw-100" dir="ltr">@{user.username}</span>
+            </>
+          ) : (
+            <>
+              <span className="text-gray-500 fs-8 fw-semibold">سلام</span>
+              <span className="text-gray-800 fs-7 fw-bold text-truncate mw-100" dir="ltr">@{user.username}</span>
+            </>
+          )}
         </span>
       </button>
 
@@ -106,17 +117,29 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
             onMouseEnter={() => clearTimeout(closeTimer.current)}
             onMouseLeave={hideSoon}
           >
-            {/* اطلاعات حساب */}
+            {/* اطلاعات حساب: با کلیک روی آن، صفحه‌ی پروفایل باز می‌شود */}
             <div className="menu-item px-3">
-              <div className="menu-content d-flex align-items-center px-3">
-                <div className="symbol symbol-circle symbol-50px me-5">
+              <Link
+                to="/fuel/profile"
+                role="menuitem"
+                className="menu-link px-3 py-3"
+                onClick={() => setOpen(false)}
+              >
+                <span className="symbol symbol-circle symbol-50px me-5 flex-shrink-0">
                   <span className="symbol-label bg-light-primary text-primary fw-bold fs-3">{initial}</span>
-                </div>
-                <div className="d-flex flex-column min-w-0">
-                  <div className="fw-bold fs-5 text-truncate" dir="ltr">@{user.username}</div>
-                  <span className="fw-semibold text-muted fs-7">کاربر سوخت‌گیری</span>
-                </div>
-              </div>
+                </span>
+                <span className="d-flex flex-column min-w-0">
+                  {name ? (
+                    <>
+                      <span className="fw-bold fs-5 text-gray-900 text-truncate">{name}</span>
+                      <span className="fw-semibold text-muted fs-7 text-truncate" dir="ltr">@{user.username}</span>
+                    </>
+                  ) : (
+                    <span className="fw-bold fs-5 text-gray-900 text-truncate" dir="ltr">@{user.username}</span>
+                  )}
+                  <span className="fw-semibold text-primary fs-8 mt-1">مشاهده و ویرایش پروفایل</span>
+                </span>
+              </Link>
             </div>
 
             <div className="separator my-2" />

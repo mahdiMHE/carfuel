@@ -35,6 +35,26 @@ def service_count():
         Value(0),
         output_field=IntegerField(),
     )
+def total_price_service():
+    try:
+        Service = apps.get_model('service', 'Service')
+    except LookupError:
+        return Value(0, output_field=IntegerField())
+
+    subquery = (
+        Service.objects
+        .filter(car_id=OuterRef('pk'))
+        .order_by()
+        .values('car_id')
+        .annotate(total=Sum('price'))
+        .values('total')
+    )
+
+    return Coalesce(
+        Subquery(subquery, output_field=IntegerField()),
+        Value(0, output_field=IntegerField()),
+        output_field=IntegerField(),
+    )
 
 
 # ---------------- سوخت‌گیری ----------------
@@ -69,7 +89,7 @@ class CarListCreate(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Car.objects.filter(user=self.request.user).annotate(**totals(), service_count=service_count())
+        return Car.objects.filter(user=self.request.user).annotate(**totals(), service_count=service_count(), total_price_service=total_price_service())
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

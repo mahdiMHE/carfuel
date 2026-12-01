@@ -138,7 +138,9 @@ export default function CarsPage() {
                     <th className="min-w-100px">نام ماشین</th>
                     <th className="text-center pe-3 min-w-125px">تعداد سوخت‌گیری</th>
                     <th className="text-center pe-3 min-w-125px">مصرف کل</th>
-                    <th className="text-center pe-3 min-w-125px">هزینه کل (تومان)</th>
+                    <th className="text-center pe-3 min-w-125px">هزینه کل سوختگیری (تومان)</th>
+                    <th className="text-center pe-3 min-w-125px">تعداد سرویس</th>
+                    <th className="text-center pe-3 min-w-125px">هزینه کل سرویس (تومان)</th>
                     <th className="text-center pe-0 min-w-100px">عملیات</th>
                   </tr>
                 </thead>
@@ -153,6 +155,11 @@ export default function CarsPage() {
                       <td className="text-center">
                         {nf(c.total_price ?? 0, 2)} <span className="text-gray-500 fs-7"></span>
                       </td>
+                      <td className="text-center">{nf(c.service_count ?? 0)}</td>
+                       <td className="text-center">
+                        {nf(c.total_price_service ?? 0, 2)} <span className="text-gray-500 fs-7"></span>
+                      </td>
+                      
                       <td className="text-center pe-0 text-nowrap">
                         {confirmId === c.id ? (
                           <span className="d-inline-flex align-items-center gap-2">

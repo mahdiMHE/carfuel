@@ -25,7 +25,7 @@ class ServiceSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'service_type', 'service_type_label', 'car', 'car_name', 'service_date', 'odo',
             'oil_name', 'oil_filter_changed', 'air_filter_changed', 'cabin_filter_changed',
-            'next_oil_change_odo', 'price', 'created_at',
+            'price', 'next_oil_change_odo', 'created_at',
         ]
         read_only_fields = ['id', 'created_at']
         extra_kwargs = {
@@ -35,6 +35,12 @@ class ServiceSerializer(serializers.ModelSerializer):
                     'null': 'کیلومتر را وارد کنید.',
                     'invalid': 'کیلومتر باید عدد باشد.',
                     'min_value': 'کیلومتر نمی‌تواند منفی باشد.',
+                },
+            },
+            'price': {
+                'error_messages': {
+                    'invalid': 'هزینه باید عدد باشد.',
+                    'min_value': 'هزینه نمی‌تواند منفی باشد.',
                 },
             },
             'next_oil_change_odo': {
