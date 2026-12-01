@@ -98,8 +98,12 @@ def _throttled(request, scope, limit, window):
 
 
 def _current(request):
-    return JsonResponse({'authenticated': True, 'username': request.user.username})
-
+    user = request.user
+    return JsonResponse({
+        'authenticated': True,
+        'username': user.username,
+        'first_name': user.first_name,
+    })
 
 # ---------------------------------------------------------------- viewها
 

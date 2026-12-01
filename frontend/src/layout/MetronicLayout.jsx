@@ -10,7 +10,8 @@ import { serviceMenu } from '../service/menu'
 
 // فایل‌های قالب از استاتیک جنگو (همان فایل‌هایی که در قالب HTML استفاده می‌کردید)
 const THEME_CSS = '/static/metronic8/demo55/style.bundle.rtl.css'
-const LOGO = '/static/metronic8/demo55/demo55-small.svg'
+const LOGO_LIGHT = '/static/metronic8/demo55/logo.png'
+const LOGO_DARK = '/static/metronic8/demo55/logo_dark.png'
 
 // منوی سمت راست — برای افزودن صفحه‌ی جدید فقط یک مورد به این لیست اضافه کنید
 const MENU = [
@@ -28,6 +29,7 @@ export default function MetronicLayout() {
   const { loaded, failed } = useStylesheet(THEME_CSS)
   useMetronicBody()
   const [themeMode, setThemeMode] = useThemeMode()
+  const currentLogo = themeMode === 'dark' ? LOGO_DARK : LOGO_LIGHT
 
   const isMobile = useMediaQuery('(max-width: 991.98px)') // زیر نقطه‌ی lg منو کشویی می‌شود
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -70,7 +72,7 @@ export default function MetronicLayout() {
                 <MenuIcon size={22} />
               </button>
               <Link to="/fuel">
-                <img alt="Logo" src={LOGO} className="h-25px" />
+                <img alt="Logo" src={currentLogo} className="h-50px" />
               </Link>
             </div>
             {/*<div className="app-navbar flex-lg-grow-1" id="kt_app_header_navbar">
@@ -108,7 +110,7 @@ export default function MetronicLayout() {
               id="kt_app_sidebar_logo"
             >
               <Link to="/fuel">
-                <img alt="Logo" src={LOGO} className="h-25px" />
+                <img alt="Logo" src={currentLogo} className="h-100px" />
               </Link>
             </div>
 
@@ -181,7 +183,7 @@ export default function MetronicLayout() {
               <div className="app-container container-fluid d-flex flex-column flex-md-row flex-center flex-md-stack py-3">
                 <div className="text-gray-900 order-2 order-md-1">
                   <span className="text-muted fw-semibold me-1">{new Date().getFullYear()}©</span>
-                  <span className="text-gray-800">سوخت‌گیری</span>
+                  <span className="text-gray-800">کارفیول - مدیریت ماشین، استفاده آزاد</span>
                 </div>
               </div>
             </div>
