@@ -24,7 +24,7 @@ from fuel import profile_views
 
 
 urlpatterns = [
-    path('index_python', index_python, name='index_python'),
+    path('', index_python, name='index_python'),
     path('index_fuel', index_fuel, name='index_fuel'),
     path('admin/', admin.site.urls),
     path('api/auth/me/', auth_views.me),
