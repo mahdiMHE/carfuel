@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  Pencil,
+  Trash2,
+  ChevronDown,
+  ChevronUp,
+  Wrench,
+} from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Pencil, Trash2 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { getCsrf } from '../auth/csrf'
 import { computeReminders } from './serviceReminders'
+import '../assets/ServicesPage.css'
 
 const SERVICES_URL = '/api/services/'
 const FUEL_URL = '/api/fuel/' // فقط برای کیلومتر فعلی ماشین‌ها (محاسبه‌ی یادآوری)
@@ -44,6 +51,21 @@ export default function ServicesPage() {
   const [confirmId, setConfirmId] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
+  const [expandedIds, setExpandedIds] = useState(() => new Set())
+
+  const toggleExpanded = (id) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev)
+
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
+
+      return next
+    })
+  }
 
   // پیام موفقیت بعد از ثبت یا ویرایش (از صفحه‌ی فرم با state روتر می‌آید)
   const [flash, setFlash] = useState(() => location.state?.flash ?? '')
@@ -229,85 +251,179 @@ export default function ServicesPage() {
               <Link to="/fuel/services/new" className="btn btn-primary">ثبت اولین سرویس</Link>
             </div>
           ) : (
-            <div className="table-responsive">
-              <table className="table align-middle table-row-dashed fs-6 gy-3">
-                <thead>
-                  <tr className="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
-                    <th className="min-w-100px">تاریخ سرویس</th>
-                    <th className="text-center min-w-100px">ماشین</th>
-                    <th className="text-center min-w-100px">سرویس</th>
-                    <th className="text-center pe-3 min-w-100px">کیلومتر</th>
-                    <th className="text-center min-w-100px">نام روغن</th>
-                    <th className="min-w-150px">فیلترهای تعویض‌شده</th>
-                    <th className="text-center pe-3 min-w-100px">هزینه(تومان)</th>
-                    <th className="text-center pe-3 min-w-100px">تعویض بعدی (کیلومتر)</th>
-                    <th className="text-center pe-0 min-w-100px">عملیات</th>
-                  </tr>
-                </thead>
-                <tbody className="fw-bold text-gray-600">
+            <>
+            
+                <div className="service-cards-grid" dir="rtl">
+
                   {services.map((s) => {
                     const filters = [
-                      s.oil_filter_changed && 'روغن',
-                      s.air_filter_changed && 'هوا',
-                      s.cabin_filter_changed && 'کابین',
+                      s.oil_filter_changed && 'فیلتر روغن',
+                      s.air_filter_changed && 'فیلتر هوا',
+                      s.cabin_filter_changed && 'فیلتر کابین',
                     ].filter(Boolean)
+
+                    const isExpanded = expandedIds.has(s.id)
+
                     return (
-                      <tr key={s.id}>
-                        <td className="text-gray-900">{fmtDate(s.service_date)}</td>
-                        <td className="text-center">{s.car_name}</td>
-                        <td className="text-center">{s.service_type_label}</td>
-                        <td className="text-center">{nf(s.odo)}</td>
-                        <td>{s.oil_name || '—'}</td>
-                        <td>
-                          {filters.length
-                            ? filters.map((n) => (
-                                <span key={n} className="badge badge-light-success me-1">{n}</span>
-                              ))
-                            : '—'}
-                        </td>
-                        <td  className="text-center">
-                          {s.price == null ? '—' : nf(s.price)}
-                        </td>
-                        <td  className="text-center">
-                          {s.next_oil_change_odo == null ? '—' : nf(s.next_oil_change_odo)}
-                        </td>
-                        <td className="text-center pe-0 text-nowrap">
-                          {confirmId === s.id ? (
-                            <span className="d-inline-flex align-items-center gap-2">
-                              <span className="text-danger fs-7 fw-bold">حذف شود؟</span>
-                              <button type="button" className="btn btn-sm btn-danger py-1 px-3"
-                                      disabled={busyId === s.id} onClick={() => deleteService(s.id)}>
-                                {busyId === s.id ? '…' : 'بله'}
-                              </button>
-                              <button type="button" className="btn btn-sm btn-light py-1 px-3"
-                                      disabled={busyId === s.id} onClick={() => setConfirmId(null)}>
-                                خیر
-                              </button>
-                            </span>
-                          ) : (
-                            <span className="d-inline-flex gap-1">
-                              <Link to={`/fuel/services/${s.id}/edit`}
-                                    className="btn btn-icon btn-sm btn-light-primary w-30px h-30px"
-                                    title="ویرایش" aria-label={`ویرایش سرویس ${s.car_name} ${fmtDate(s.service_date)}`}>
-                                <Pencil size={14} />
-                              </Link>
-                              <button type="button" className="btn btn-icon btn-sm btn-light-danger w-30px h-30px"
-                                      title="حذف" aria-label={`حذف سرویس ${s.car_name} ${fmtDate(s.service_date)}`}
-                                      onClick={() => {
-                                        setActionError('')
-                                        setConfirmId(s.id)
-                                      }}>
-                                <Trash2 size={14} />
-                              </button>
-                            </span>
-                          )}
-                        </td>
-                      </tr>
+                      <article className="service-item-card" key={s.id}>
+
+                        {/* Header */}
+                        <div className="service-card-header">
+
+                          <div className="service-card-heading">
+                            <div className="service-card-icon">
+                              <Wrench size={21} />
+                            </div>
+
+                            <div className="service-card-title">
+                              <h4>{s.service_type_label || 'سرویس خودرو'}</h4>
+                              <span>{s.car_name || 'بدون نام ماشین'}</span>
+                            </div>
+                          </div>
+
+                          {/* Actions */}
+                          <div className="service-card-actions">
+
+                            {confirmId === s.id ? (
+                              <div className="service-delete-confirm">
+                                <span>حذف شود؟</span>
+
+                                <button
+                                  type="button"
+                                  className="service-confirm-yes"
+                                  disabled={busyId === s.id}
+                                  onClick={() => deleteService(s.id)}
+                                >
+                                  {busyId === s.id ? '...' : 'بله'}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  className="service-confirm-no"
+                                  disabled={busyId === s.id}
+                                  onClick={() => setConfirmId(null)}
+                                >
+                                  خیر
+                                </button>
+                              </div>
+                            ) : (
+                              <>
+                                <Link
+                                  to={`/fuel/services/${s.id}/edit`}
+                                  className="service-action-btn service-edit-btn"
+                                  title="ویرایش"
+                                  aria-label={`ویرایش سرویس ${s.car_name}`}
+                                >
+                                  <Pencil size={16} />
+                                </Link>
+
+                                <button
+                                  type="button"
+                                  className="service-action-btn service-delete-btn"
+                                  title="حذف"
+                                  aria-label={`حذف سرویس ${s.car_name}`}
+                                  onClick={() => {
+                                    setActionError('')
+                                    setConfirmId(s.id)
+                                  }}
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </>
+                            )}
+
+                          </div>
+                        </div>
+
+                        {/* Main Information */}
+                        <div className="service-card-main">
+
+                          <div className="service-info-box">
+                            <span>تاریخ سرویس</span>
+                            <strong>{fmtDate(s.service_date)}</strong>
+                          </div>
+
+                          <div className="service-info-box">
+                            <span>کیلومتر خودرو</span>
+                            <strong>{nf(s.odo)} <small>کیلومتر</small></strong>
+                          </div>
+
+                          <div className="service-info-box service-price-box">
+                            <span>هزینه سرویس</span>
+                            <strong>
+                              {s.price == null ? '—' : nf(s.price)}
+                              <small> تومان</small>
+                            </strong>
+                          </div>
+
+                        </div>
+
+                        {/* Expand Button */}
+                        <button
+                          type="button"
+                          className="service-expand-btn"
+                          onClick={() => toggleExpanded(s.id)}
+                          aria-expanded={isExpanded}
+                          aria-controls={`service-details-${s.id}`}
+                        >
+                          <span>
+                            {isExpanded ? 'بستن جزئیات' : 'مشاهده همه جزئیات'}
+                          </span>
+
+                          {isExpanded
+                            ? <ChevronUp size={18} />
+                            : <ChevronDown size={18} />
+                          }
+                        </button>
+
+                        {/* Additional Information */}
+                        {isExpanded && (
+                          <div
+                            className="service-card-details"
+                            id={`service-details-${s.id}`}
+                          >
+
+                            <div className="service-detail-item">
+                              <span>نام روغن</span>
+                              <strong>{s.oil_name || '—'}</strong>
+                            </div>
+
+                            <div className="service-detail-item">
+                              <span>فیلترهای تعویض‌شده</span>
+
+                              <div className="service-filter-list">
+                                {filters.length ? (
+                                  filters.map((name) => (
+                                    <span key={name} className="service-filter-badge">
+                                      {name}
+                                    </span>
+                                  ))
+                                ) : (
+                                  <strong>موردی ثبت نشده</strong>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="service-detail-item">
+                              <span>تعویض بعدی روغن در کیلومتر</span>
+
+                              <strong>
+                                {s.next_oil_change_odo == null
+                                  ? '—'
+                                  : `${nf(s.next_oil_change_odo)} کیلومتر`}
+                              </strong>
+                            </div>
+
+                          </div>
+                        )}
+
+                      </article>
                     )
                   })}
-                </tbody>
-              </table>
-            </div>
+
+                </div>
+
+            </>
           )}
         </div>
       </div>

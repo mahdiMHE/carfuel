@@ -8,6 +8,7 @@ import { useCars } from './useCars'
 import { useCards } from './card/useCards'
 import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
+import './assets/FuelRecords.css'
 
 const CURRENCY = 'تومان'
 const API_URL = '/api/fuel/' // لیست (GET) و ثبت (POST)؛ ویرایش و حذف: /api/fuel/<id>/
@@ -153,7 +154,7 @@ export default function FuelRecords() {
 
   if (state === 'auth') {
     return (
-      <div className="card card-flush mb-5 mb-xl-10">
+      <div className="card card-flush mb-5 mb-xl-10 ">
         <div className="card-body text-center py-15">
           <p className="text-gray-600 fs-5 mb-5">برای مشاهده‌ی اطلاعات باید وارد شوید یا ثبت‌نام کنید.</p>
           <button type="button" className="btn btn-primary" onClick={() => requireAuth()}>
@@ -188,7 +189,7 @@ export default function FuelRecords() {
       )}
       {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
 
-      <div className="card card-flush mb-5 mb-xl-10">
+      <div className="card card-flush mb-5 mb-xl-10 fuel-page-card">
         <div className="card-header pt-7">
           <h3 className="card-title align-items-start flex-column">
             <span className="card-label fw-bold text-gray-900">سوابق سوخت‌گیری</span>
@@ -205,80 +206,150 @@ export default function FuelRecords() {
           {rows.length === 0 ? (
             <p className="text-center text-gray-500 py-10 mb-0">هنوز سوخت‌گیری ثبت نشده است.</p>
           ) : (
-            <div className="table-responsive">
-              <table className="table align-middle table-row-dashed fs-6 gy-3">
-                <thead>
-                  <tr className="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
-                    <th className="min-w-100px">تاریخ سوخت‌گیری</th>
-                    <th className="text-center min-w-125px">ماشین</th>
-                    <th className="text-center min-w-90px">کارت سوخت</th>
-                    <th className="text-center pe-3 min-w-100px">کیلومتر</th>
-                    <th className="text-center pe-3 min-w-75px">لیتر</th>
-                    <th className="text-center pe-3 min-w-100px">قیمت هر لیتر</th>
-                    <th className="text-center pe-3 min-w-125px">مبلغ ({CURRENCY})</th>
-                    <th className="text-center pe-3 min-w-100px">مصرف</th>
-                    <th className="text-center pe-0 min-w-100px">عملیات</th>
-                  </tr>
-                </thead>
-                <tbody className="fw-bold text-gray-600">
-                  {rows.map((r) => {
-                    const c = consumption.get(r.id)
-                    const zone = c === undefined ? null : zoneOf(c)
-                    return (
-                      <tr key={r.id}>
-                        <td className="text-gray-900">{fmtDate(r.fuel_date)}</td>
-                        <td className="text-center">{r.car_name ?? '—'}</td>
-                        <td className="text-center">{r.card_name ?? '—'}</td>
-                        <td className="text-center">{r.odo == null ? '—' : nf(r.odo)}</td>
-                        <td className="text-center">{r.litre == null ? '—' : nf(r.litre, 2)}</td>
-                        <td className="text-center">{r.price_per_litre == null ? '—' : nf(r.price_per_litre)}</td>
-                        <td className="text-center">{r.price == null ? '—' : nf(r.price)}</td>
-                        <td className="text-center">
-                          {zone ? (
-                            <span className={`badge py-3 px-4 fs-7 ${BADGE[zone.key]}`}>
-                              {nf(c, 1)} · {zone.label}
-                            </span>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td className="text-center pe-0 text-nowrap">
+            <>
+
+              <div className="fuel-records-grid" dir="rtl">
+                {rows.map((r) => {
+                  const c = consumption.get(r.id)
+                  const zone = c === undefined ? null : zoneOf(c)
+
+                  return (
+                    <div className="fuel-record-card" key={r.id}>
+
+                      {/* هدر کارت */}
+                      <div className="fuel-record-header">
+
+                        <div className="fuel-record-heading">
+                          <div className="fuel-record-icon">
+                            <span>⛽</span>
+                          </div>
+
+                          <div className="fuel-record-title">
+                            <h4>{r.car_name ?? 'بدون ماشین'}</h4>
+                            <span>{fmtDate(r.fuel_date)}</span>
+                          </div>
+                        </div>
+
+                        {/* عملیات */}
+                        <div className="fuel-record-actions">
+
                           {confirmId === r.id ? (
-                            <span className="d-inline-flex align-items-center gap-2">
-                              <span className="text-danger fs-7 fw-bold">حذف شود؟</span>
-                              <button type="button" className="btn btn-sm btn-danger py-1 px-3"
-                                      disabled={busyId === r.id} onClick={() => deleteEntry(r.id)}>
-                                {busyId === r.id ? '…' : 'بله'}
+                            <div className="fuel-delete-confirm">
+                              <span>حذف شود؟</span>
+
+                              <button
+                                type="button"
+                                className="fuel-confirm-yes"
+                                disabled={busyId === r.id}
+                                onClick={() => deleteEntry(r.id)}
+                              >
+                                {busyId === r.id ? '...' : 'بله'}
                               </button>
-                              <button type="button" className="btn btn-sm btn-light py-1 px-3"
-                                      disabled={busyId === r.id} onClick={() => setConfirmId(null)}>
+
+                              <button
+                                type="button"
+                                className="fuel-confirm-no"
+                                disabled={busyId === r.id}
+                                onClick={() => setConfirmId(null)}
+                              >
                                 خیر
                               </button>
-                            </span>
+                            </div>
                           ) : (
-                            <span className="d-inline-flex gap-1">
-                              <button type="button" className="btn btn-icon btn-sm btn-light-primary w-30px h-30px"
-                                      title="ویرایش" aria-label={`ویرایش سوخت‌گیری ${fmtDate(r.fuel_date)}`}
-                                      onClick={() => setEditing(r)}>
-                                <Pencil size={14} />
+                            <>
+                              <button
+                                type="button"
+                                className="fuel-action-btn fuel-edit-btn"
+                                title="ویرایش"
+                                aria-label={`ویرایش سوخت‌گیری ${fmtDate(r.fuel_date)}`}
+                                onClick={() => setEditing(r)}
+                              >
+                                <Pencil size={17} />
                               </button>
-                              <button type="button" className="btn btn-icon btn-sm btn-light-danger w-30px h-30px"
-                                      title="حذف" aria-label={`حذف سوخت‌گیری ${fmtDate(r.fuel_date)}`}
-                                      onClick={() => {
-                                        setActionError('')
-                                        setConfirmId(r.id)
-                                      }}>
-                                <Trash2 size={14} />
+
+                              <button
+                                type="button"
+                                className="fuel-action-btn fuel-delete-btn"
+                                title="حذف"
+                                aria-label={`حذف سوخت‌گیری ${fmtDate(r.fuel_date)}`}
+                                onClick={() => {
+                                  setActionError('')
+                                  setConfirmId(r.id)
+                                }}
+                              >
+                                <Trash2 size={17} />
                               </button>
-                            </span>
+                            </>
                           )}
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
+
+                        </div>
+                      </div>
+
+                      {/* اطلاعات سوخت‌گیری */}
+                      <div className="fuel-record-body">
+
+                        <div className="fuel-stat">
+                          <span className="fuel-stat-label">کارت سوخت</span>
+                          <strong>{r.card_name ?? '—'}</strong>
+                        </div>
+
+                        <div className="fuel-stat">
+                          <span className="fuel-stat-label">کیلومتر خودرو</span>
+                          <strong>
+                            {r.odo == null ? '—' : nf(r.odo)}
+                            {r.odo != null && <small> کیلومتر</small>}
+                          </strong>
+                        </div>
+
+                        <div className="fuel-stat">
+                          <span className="fuel-stat-label">مقدار سوخت</span>
+                          <strong>
+                            {r.litre == null ? '—' : nf(r.litre, 2)}
+                            {r.litre != null && <small> لیتر</small>}
+                          </strong>
+                        </div>
+
+                        <div className="fuel-stat">
+                          <span className="fuel-stat-label">قیمت هر لیتر</span>
+                          <strong>
+                            {r.price_per_litre == null
+                              ? '—'
+                              : nf(r.price_per_litre)}
+                            {r.price_per_litre != null && <small> تومان</small>}
+                          </strong>
+                        </div>
+
+                        {/* مبلغ کل */}
+                        <div className="fuel-stat fuel-stat-total">
+                          <span className="fuel-stat-label">مبلغ کل سوخت‌گیری</span>
+                          <strong>
+                            {r.price == null ? '—' : nf(r.price)}
+                            {r.price != null && <small> تومان</small>}
+                          </strong>
+                        </div>
+
+                        {/* میزان مصرف */}
+                        <div className="fuel-stat fuel-stat-consumption">
+                          <span className="fuel-stat-label">مصرف سوخت</span>
+
+                          <div className="fuel-consumption-value">
+                            {zone ? (
+                              <span className={`badge py-3 px-4 fs-7 ${BADGE[zone.key]}`}>
+                                {nf(c, 1)} · {zone.label}
+                              </span>
+                            ) : (
+                              <span className="fuel-no-consumption">—</span>
+                            )}
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+            </>
           )}
         </div>
       </div>
