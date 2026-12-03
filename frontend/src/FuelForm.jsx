@@ -33,7 +33,7 @@ const makeEmpty = () => ({
   price_per_litre: '',
   fuel_date: new DateObject({ calendar: persian, locale: persian_fa }),
 })
-const PRICES = [1500, 3000, 5000]
+const PRICES = [1500, 3000, 5000, 10000]
 const CARDS_PATH = '/fuel/cards' // مسیر صفحه‌ی مدیریت کارت‌های سوخت (اگر مسیر شما فرق دارد، عوض کنید)
 
 // ارقام فارسی/عربی -> انگلیسی و حذف کاراکترهای غیر عددی
