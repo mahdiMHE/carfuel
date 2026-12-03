@@ -15,7 +15,7 @@ export const gregorian = unwrap(gregorianImport)
 export const gregorian_en = unwrap(gregorianEnImport)
 export { DateObject }
 
-export const PRICES = [1500, 3000, 5000]
+export const PRICES = [1500, 3000, 5000, 10000]
 
 // ارقام فارسی/عربی -> انگلیسی و حذف کاراکترهای غیر عددی
 export const toDigits = (s) =>
