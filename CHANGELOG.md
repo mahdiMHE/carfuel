@@ -1,6 +1,16 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [1.0.2] - 2026-12-03
+
+### Added
+- تبدیل جدول های اطلاعات در صفحات به کارت
+
+
+## [1.0.1] - 2026-12-03
+
+### Added
+- اضافه کردن لیتر 10000تومان به سوختگیری
 
 ## [1.0.0] - 2026-12-03
 
