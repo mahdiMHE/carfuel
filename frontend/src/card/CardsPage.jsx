@@ -5,6 +5,7 @@ import { useCards } from './useCards'
 import { useCars } from '../useCars' // فهرست ماشین‌ها برای مودال (اگر useCars.js جای دیگری است، مسیر را عوض کنید)
 import { useAuth } from '../auth/AuthContext'
 import { getCsrf } from '../auth/csrf'
+import '../assets/CardsPage.css'
 
 const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
 
@@ -133,69 +134,131 @@ export default function CardsPage() {
               </button>
             </div>
           ) : (
-            <div className="table-responsive">
-              <table className="table align-middle table-row-dashed fs-6 gy-3">
-                <thead>
-                  <tr className="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
-                    <th className="min-w-100px">کارت سوخت</th>
-                    <th className="min-w-100px">ماشین</th>
-                    <th className="text-center pe-3 min-w-125px">تعداد سوخت‌گیری</th>
-                    <th className="text-center pe-3 min-w-125px">مصرف کل</th>
-                    <th className="text-center pe-3 min-w-125px">هزینه کل (تومان)</th>
-                    <th className="text-center pe-0 min-w-100px">عملیات</th>
-                  </tr>
-                </thead>
-                <tbody className="fw-bold text-gray-600">
-                  {cards.map((c) => (
-                    <tr key={c.id}>
-                      <td className="text-gray-900">{c.name}</td>
-                      <td>{c.car_name ?? '—'}</td>
-                      <td className="text-center">{nf(c.fuel_count ?? 0)}</td>
-                      <td className="text-center">
-                        {nf(c.total_litres ?? 0, 2)} <span className="text-gray-500 fs-7">لیتر</span>
-                      </td>
-                      <td className="text-center">
-                        {nf(c.total_price ?? 0, 2)} <span className="text-gray-500 fs-7"></span>
-                      </td>
-                      <td className="text-center pe-0 text-nowrap">
+            <>
+            
+              <div className="fuel-cards-grid" dir="rtl">
+                {cards.map((c) => (
+                  <div className="fuel-card-item" key={c.id}>
+
+                    {/* Header */}
+                    <div className="fuel-card-header">
+
+                      <div className="fuel-card-heading">
+                        <div className="fuel-card-icon">
+                          <span>💳</span>
+                        </div>
+
+                        <div className="fuel-card-title">
+                          <h4>{c.name}</h4>
+                          <span>
+                            {c.car_name ?? 'بدون ماشین متصل'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Actions */}
+                      <div className="fuel-card-actions">
+
                         {confirmId === c.id ? (
-                          <span className="d-inline-flex align-items-center gap-2">
-                            <span className="text-danger fs-7 fw-bold">حذف شود؟</span>
-                            <button type="button" className="btn btn-sm btn-danger py-1 px-3"
-                                    disabled={busyId === c.id} onClick={() => deleteCard(c.id)}>
-                              {busyId === c.id ? '…' : 'بله'}
+                          <div className="fuel-card-delete-confirm">
+
+                            <span>حذف شود؟</span>
+
+                            <button
+                              type="button"
+                              className="fuel-card-confirm-yes"
+                              disabled={busyId === c.id}
+                              onClick={() => deleteCard(c.id)}
+                            >
+                              {busyId === c.id ? '...' : 'بله'}
                             </button>
-                            <button type="button" className="btn btn-sm btn-light py-1 px-3"
-                                    disabled={busyId === c.id} onClick={() => setConfirmId(null)}>
+
+                            <button
+                              type="button"
+                              className="fuel-card-confirm-no"
+                              disabled={busyId === c.id}
+                              onClick={() => setConfirmId(null)}
+                            >
                               خیر
                             </button>
-                          </span>
+
+                          </div>
                         ) : (
-                          <span className="d-inline-flex gap-1">
-                            <button type="button" className="btn btn-icon btn-sm btn-light-primary w-30px h-30px"
-                                    title="ویرایش" aria-label={`ویرایش ${c.name}`}
-                                    onClick={() => setModal({ card: c })}>
-                              <Pencil size={14} />
+                          <>
+                            <button
+                              type="button"
+                              className="fuel-card-action-btn fuel-card-edit-btn"
+                              title="ویرایش"
+                              aria-label={`ویرایش ${c.name}`}
+                              onClick={() => setModal({ card: c })}
+                            >
+                              <Pencil size={17} />
                             </button>
-                            <button type="button" className="btn btn-icon btn-sm btn-light-danger w-30px h-30px"
-                                    title="حذف" aria-label={`حذف ${c.name}`}
-                                    onClick={() => {
-                                      setActionError('')
-                                      setConfirmId(c.id)
-                                    }}>
-                              <Trash2 size={14} />
+
+                            <button
+                              type="button"
+                              className="fuel-card-action-btn fuel-card-delete-btn"
+                              title="حذف"
+                              aria-label={`حذف ${c.name}`}
+                              onClick={() => {
+                                setActionError('')
+                                setConfirmId(c.id)
+                              }}
+                            >
+                              <Trash2 size={17} />
                             </button>
-                          </span>
+                          </>
                         )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+
+                      </div>
+                    </div>
+
+                    {/* Statistics */}
+                    <div className="fuel-card-body">
+
+                      <div className="fuel-card-stat">
+                        <span className="fuel-card-stat-label">
+                          تعداد سوخت‌گیری
+                        </span>
+
+                        <strong>
+                          {nf(c.fuel_count ?? 0)}
+                        </strong>
+                      </div>
+
+                      <div className="fuel-card-stat">
+                        <span className="fuel-card-stat-label">
+                          مصرف کل
+                        </span>
+
+                        <strong>
+                          {nf(c.total_litres ?? 0, 2)}
+                          <small> لیتر</small>
+                        </strong>
+                      </div>
+
+                      <div className="fuel-card-stat fuel-card-stat-total">
+                        <span className="fuel-card-stat-label">
+                          هزینه کل سوخت‌گیری
+                        </span>
+
+                        <strong>
+                          {nf(c.total_price ?? 0, 2)}
+                          <small> تومان</small>
+                        </strong>
+                      </div>
+
+                    </div>
+
+                  </div>
+                ))}
+              </div>
+
               <p className="text-gray-500 fs-7 mt-5 mb-0">
                 با حذف یک کارت سوخت، سوخت‌گیری‌های آن حذف نمی‌شوند و فقط بدون کارت سوخت می‌مانند.
               </p>
-            </div>
+
+            </>
           )}
         </div>
       </div>

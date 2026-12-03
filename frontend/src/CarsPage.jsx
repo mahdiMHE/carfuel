@@ -4,6 +4,7 @@ import CarModal from './CarModal'
 import { useCars } from './useCars'
 import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
+import './assets/CarsPage.css'
 
 const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
 
@@ -107,7 +108,7 @@ export default function CarsPage() {
       )}
       {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
 
-      <div className="card card-flush mb-5 mb-xl-10">
+      <div className="card card-flush mb-5 mb-xl-10 cars-page-card">
         <div className="card-header pt-7">
           <h3 className="card-title align-items-start flex-column">
             <span className="card-label fw-bold text-gray-900">مدیریت ماشین‌ها</span>
@@ -131,74 +132,131 @@ export default function CarsPage() {
               </button>
             </div>
           ) : (
-            <div className="table-responsive">
-              <table className="table align-middle table-row-dashed fs-6 gy-3">
-                <thead>
-                  <tr className="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
-                    <th className="min-w-100px">نام ماشین</th>
-                    <th className="text-center pe-3 min-w-125px">تعداد سوخت‌گیری</th>
-                    <th className="text-center pe-3 min-w-125px">مصرف کل</th>
-                    <th className="text-center pe-3 min-w-125px">هزینه کل سوختگیری (تومان)</th>
-                    <th className="text-center pe-3 min-w-125px">تعداد سرویس</th>
-                    <th className="text-center pe-3 min-w-125px">هزینه کل سرویس (تومان)</th>
-                    <th className="text-center pe-0 min-w-100px">عملیات</th>
-                  </tr>
-                </thead>
-                <tbody className="fw-bold text-gray-600">
-                  {cars.map((c) => (
-                    <tr key={c.id}>
-                      <td className="text-gray-900">{c.name}</td>
-                      <td className="text-center">{nf(c.fuel_count ?? 0)}</td>
-                      <td className="text-center">
-                        {nf(c.total_litres ?? 0, 2)} <span className="text-gray-500 fs-7">لیتر</span>
-                      </td>
-                      <td className="text-center">
-                        {nf(c.total_price ?? 0, 2)} <span className="text-gray-500 fs-7"></span>
-                      </td>
-                      <td className="text-center">{nf(c.service_count ?? 0)}</td>
-                       <td className="text-center">
-                        {nf(c.total_price_service ?? 0, 2)} <span className="text-gray-500 fs-7"></span>
-                      </td>
-                      
-                      <td className="text-center pe-0 text-nowrap">
+            <>
+
+              <div className="cars-grid" dir="rtl">
+                {cars.map((c) => (
+                  <div className="car-item-card" key={c.id}>
+
+                    {/* هدر کارت */}
+                    <div className="car-item-header">
+
+                      <div className="car-item-title">
+                        <div className="car-icon">
+                          <span>🚗</span>
+                        </div>
+
+                        <div>
+                          <h4>{c.name}</h4>
+                          <span className="car-subtitle">اطلاعات ماشین</span>
+                        </div>
+                      </div>
+
+                      <div className="car-item-actions">
+
                         {confirmId === c.id ? (
-                          <span className="d-inline-flex align-items-center gap-2">
-                            <span className="text-danger fs-7 fw-bold">حذف شود؟</span>
-                            <button type="button" className="btn btn-sm btn-danger py-1 px-3"
-                                    disabled={busyId === c.id} onClick={() => deleteCar(c.id)}>
-                              {busyId === c.id ? '…' : 'بله'}
+                          <div className="car-delete-confirm">
+                            <span>حذف شود؟</span>
+
+                            <button
+                              type="button"
+                              className="car-confirm-yes"
+                              disabled={busyId === c.id}
+                              onClick={() => deleteCar(c.id)}
+                            >
+                              {busyId === c.id ? '...' : 'بله'}
                             </button>
-                            <button type="button" className="btn btn-sm btn-light py-1 px-3"
-                                    disabled={busyId === c.id} onClick={() => setConfirmId(null)}>
+
+                            <button
+                              type="button"
+                              className="car-confirm-no"
+                              disabled={busyId === c.id}
+                              onClick={() => setConfirmId(null)}
+                            >
                               خیر
                             </button>
-                          </span>
+                          </div>
                         ) : (
-                          <span className="d-inline-flex gap-1">
-                            <button type="button" className="btn btn-icon btn-sm btn-light-primary w-30px h-30px"
-                                    title="ویرایش" aria-label={`ویرایش ${c.name}`}
-                                    onClick={() => setModal({ car: c })}>
-                              <Pencil size={14} />
+                          <>
+                            <button
+                              type="button"
+                              className="car-action-btn car-edit-btn"
+                              title="ویرایش"
+                              aria-label={`ویرایش ${c.name}`}
+                              onClick={() => setModal({ car: c })}
+                            >
+                              <Pencil size={17} />
                             </button>
-                            <button type="button" className="btn btn-icon btn-sm btn-light-danger w-30px h-30px"
-                                    title="حذف" aria-label={`حذف ${c.name}`}
-                                    onClick={() => {
-                                      setActionError('')
-                                      setConfirmId(c.id)
-                                    }}>
-                              <Trash2 size={14} />
+
+                            <button
+                              type="button"
+                              className="car-action-btn car-delete-btn"
+                              title="حذف"
+                              aria-label={`حذف ${c.name}`}
+                              onClick={() => {
+                                setActionError('')
+                                setConfirmId(c.id)
+                              }}
+                            >
+                              <Trash2 size={17} />
                             </button>
-                          </span>
+                          </>
                         )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+
+                      </div>
+                    </div>
+
+                    {/* اطلاعات ماشین */}
+                    <div className="car-item-body">
+
+                      <div className="car-stat">
+                        <span className="car-stat-label">تعداد سوخت‌گیری</span>
+                        <strong>{nf(c.fuel_count ?? 0)}</strong>
+                        <strong>
+                          {nf(c.total_litres ?? 0, 2)}
+                          <small> لیتر</small>
+                        </strong>
+                      </div>
+
+                      {/* <div className="car-stat">
+                        <span className="car-stat-label">مصرف کل</span>
+                        <strong>
+                          {nf(c.total_litres ?? 0, 2)}
+                          <small> لیتر</small>
+                        </strong>
+                      </div> */}
+
+                      <div className="car-stat">
+                        <span className="car-stat-label">هزینه کل سوخت‌گیری</span>
+                        <strong>
+                          {nf(c.total_price ?? 0, 2)}
+                          <small> تومان</small>
+                        </strong>
+                      </div>
+
+                      <div className="car-stat">
+                        <span className="car-stat-label">تعداد سرویس</span>
+                        <strong>{nf(c.service_count ?? 0)}</strong>
+                      </div>
+
+                      <div className="car-stat ">
+                        <span className="car-stat-label">هزینه کل سرویس</span>
+                        <strong>
+                          {nf(c.total_price_service ?? 0, 2)}
+                          <small> تومان</small>
+                        </strong>
+                      </div>
+
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               <p className="text-gray-500 fs-7 mt-5 mb-0">
                 با حذف یک ماشین، سوخت‌گیری‌های آن حذف نمی‌شوند و فقط بدون ماشین می‌مانند.
               </p>
-            </div>
+
+            </>
           )}
         </div>
       </div>

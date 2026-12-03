@@ -1,0 +1,404 @@
+
+/* Container */
+.cars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+
+/* Car Card */
+.car-item-card {
+  background: #fff;
+  border: 1px solid #edf0f4;
+  border-radius: 16px;
+  padding: 20px;
+  transition: all 0.25s ease;
+  min-width: 0;
+}
+
+.car-item-card:hover {
+  border-color: #d5e4fa;
+  box-shadow: 0 8px 24px rgba(30, 60, 100, 0.07);
+  transform: translateY(-2px);
+}
+
+/* Header */
+.car-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #f0f1f4;
+}
+
+.car-item-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.car-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef5ff;
+  border-radius: 12px;
+  font-size: 23px;
+}
+
+.car-item-title h4 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #181c32;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.car-subtitle {
+  font-size: 12px;
+  color: #a1a5b7;
+}
+
+/* Action Buttons */
+.car-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.car-action-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.car-edit-btn {
+  color: #3699ff;
+  background: #eef6ff;
+}
+
+.car-edit-btn:hover {
+  background: #3699ff;
+  color: #fff;
+}
+
+.car-delete-btn {
+  color: #f1416c;
+  background: #fff0f3;
+}
+
+.car-delete-btn:hover {
+  background: #f1416c;
+  color: #fff;
+}
+
+.car-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Delete Confirmation */
+.car-delete-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.car-delete-confirm span {
+  font-size: 12px;
+  color: #f1416c;
+  font-weight: 700;
+}
+
+.car-delete-confirm button {
+  border: none;
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.car-confirm-yes {
+  background: #f1416c;
+  color: #fff;
+}
+
+.car-confirm-no {
+  background: #f1f1f4;
+  color: #666;
+}
+
+/* Card Body */
+.car-item-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 17px;
+}
+
+.car-stat {
+  background: #f8f9fc;
+  border-radius: 11px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.car-stat-full {
+  grid-column: 1 / -1;
+}
+
+.car-stat-label {
+  color: #9296a8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.car-stat strong {
+  color: #181c32;
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.car-stat strong small {
+  color: #9296a8;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Tablet and Mobile */
+@media (max-width: 991px) {
+  .cars-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .car-item-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .car-item-header {
+    gap: 8px;
+    padding-bottom: 14px;
+  }
+
+  .car-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 20px;
+  }
+
+  .car-item-title h4 {
+    font-size: 14px;
+  }
+
+  .car-action-btn {
+    width: 33px;
+    height: 33px;
+  }
+
+  .car-item-body {
+    gap: 8px;
+    padding-top: 13px;
+  }
+
+  .car-stat {
+    padding: 11px;
+  }
+
+  .car-stat-label {
+    font-size: 11px;
+  }
+
+  .car-stat strong {
+    font-size: 14px;
+  }
+}
+/* Dark Mode - Car Cards */
+
+[data-bs-theme="dark"] .car-item-card,
+[data-theme="dark"] .car-item-card,
+.dark .car-item-card {
+  background: #1e1e2d;
+  border-color: #2b2b40;
+}
+
+[data-bs-theme="dark"] .car-item-title h4,
+[data-theme="dark"] .car-item-title h4,
+.dark .car-item-title h4 {
+  color: #f5f5f5;
+}
+
+[data-bs-theme="dark"] .car-subtitle,
+[data-theme="dark"] .car-subtitle,
+.dark .car-subtitle {
+  color: #92929f;
+}
+
+[data-bs-theme="dark"] .car-item-header,
+[data-theme="dark"] .car-item-header,
+.dark .car-item-header {
+  border-bottom-color: #323248;
+}
+
+[data-bs-theme="dark"] .car-stat,
+[data-theme="dark"] .car-stat,
+.dark .car-stat {
+  background: #252538;
+}
+
+[data-bs-theme="dark"] .car-stat strong,
+[data-theme="dark"] .car-stat strong,
+.dark .car-stat strong {
+  color: #f5f5f5;
+}
+
+[data-bs-theme="dark"] .car-stat-label,
+[data-theme="dark"] .car-stat-label,
+.dark .car-stat-label {
+  color: #a1a5b7;
+}
+
+[data-bs-theme="dark"] .car-icon,
+[data-theme="dark"] .car-icon,
+.dark .car-icon {
+  background: #252f45;
+}
+
+[data-bs-theme="dark"] .car-edit-btn,
+[data-theme="dark"] .car-edit-btn,
+.dark .car-edit-btn {
+  background: #252f45;
+  color: #50a5ff;
+}
+
+[data-bs-theme="dark"] .car-delete-btn,
+[data-theme="dark"] .car-delete-btn,
+.dark .car-delete-btn {
+  background: #402633;
+  color: #f36b89;
+}
+
+[data-bs-theme="dark"] .car-confirm-no,
+[data-theme="dark"] .car-confirm-no,
+.dark .car-confirm-no {
+  background: #323248;
+  color: #eee;
+}
+
+/* Fix mobile horizontal overflow */
+
+.cars-page-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cars-page-card,
+.cars-page-card * {
+  box-sizing: border-box;
+}
+
+.cars-page-card .card-header,
+.cars-page-card .card-body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.cars-page-card .card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cars-page-card .card-title {
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.cars-page-card .card-toolbar {
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.cars-page-card .card-toolbar .btn {
+  white-space: nowrap;
+}
+
+/* Cards grid */
+
+.cars-grid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.car-item-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Mobile */
+
+@media (max-width: 575px) {
+
+  .cars-page-card .card-header {
+    padding: 18px 15px !important;
+    gap: 12px;
+  }
+
+  .cars-page-card .card-title {
+    flex: 1 1 100%;
+  }
+
+  .cars-page-card .card-toolbar {
+    margin-inline-start: auto;
+  }
+
+  .cars-page-card .card-body {
+    padding: 15px !important;
+  }
+
+  .cars-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .car-item-card {
+    min-width: 0;
+  }
+
+  .car-item-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

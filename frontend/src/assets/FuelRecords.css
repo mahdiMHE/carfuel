@@ -1,0 +1,415 @@
+
+/* ==============================
+   Fuel Records Cards
+============================== */
+
+.fuel-records-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+}
+
+/* Main Card */
+
+.fuel-record-card {
+  background: #fff;
+  border: 1px solid #edf0f4;
+  border-radius: 16px;
+  padding: 20px;
+  min-width: 0;
+  transition: all 0.25s ease;
+}
+
+.fuel-record-card:hover {
+  border-color: #d5e4fa;
+  box-shadow: 0 8px 24px rgba(30, 60, 100, 0.07);
+  transform: translateY(-2px);
+}
+
+/* Header */
+
+.fuel-record-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f1f4;
+}
+
+.fuel-record-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.fuel-record-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef5ff;
+  border-radius: 12px;
+  font-size: 23px;
+}
+
+.fuel-record-title {
+  min-width: 0;
+}
+
+.fuel-record-title h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: #181c32;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.fuel-record-title span {
+  font-size: 12px;
+  color: #a1a5b7;
+}
+
+/* Action Buttons */
+
+.fuel-record-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.fuel-action-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fuel-edit-btn {
+  color: #3699ff;
+  background: #eef6ff;
+}
+
+.fuel-edit-btn:hover {
+  background: #3699ff;
+  color: #fff;
+}
+
+.fuel-delete-btn {
+  color: #f1416c;
+  background: #fff0f3;
+}
+
+.fuel-delete-btn:hover {
+  background: #f1416c;
+  color: #fff;
+}
+
+/* Delete Confirmation */
+
+.fuel-delete-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.fuel-delete-confirm span {
+  font-size: 12px;
+  color: #f1416c;
+  font-weight: 700;
+}
+
+.fuel-delete-confirm button {
+  border: none;
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fuel-confirm-yes {
+  background: #f1416c;
+  color: #fff;
+}
+
+.fuel-confirm-no {
+  background: #f1f1f4;
+  color: #666;
+}
+
+.fuel-record-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Card Body */
+
+.fuel-record-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 16px;
+}
+
+.fuel-stat {
+  background: #f8f9fc;
+  border-radius: 11px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  min-height: 78px;
+}
+
+.fuel-stat-label {
+  color: #9296a8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fuel-stat strong {
+  color: #181c32;
+  font-size: 15px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+
+.fuel-stat strong small {
+  color: #9296a8;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Total Price */
+
+.fuel-stat-total {
+  background: #eef5ff;
+  border: 1px solid #e1edff;
+}
+
+.fuel-stat-total strong {
+  color: #2385ed;
+  font-size: 17px;
+}
+
+/* Consumption */
+
+.fuel-stat-consumption {
+  background: #f8f9fc;
+}
+
+.fuel-consumption-value {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.fuel-no-consumption {
+  color: #9296a8;
+  font-size: 15px;
+}
+
+/* ==============================
+   Responsive
+============================== */
+
+@media (max-width: 991px) {
+  .fuel-records-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fuel-record-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .fuel-record-header {
+    gap: 8px;
+    padding-bottom: 14px;
+  }
+
+  .fuel-record-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 20px;
+  }
+
+  .fuel-record-title h4 {
+    font-size: 14px;
+  }
+
+  .fuel-action-btn {
+    width: 33px;
+    height: 33px;
+  }
+
+  .fuel-record-body {
+    gap: 8px;
+    padding-top: 13px;
+  }
+
+  .fuel-stat {
+    padding: 11px;
+    min-height: 72px;
+  }
+
+  .fuel-stat-label {
+    font-size: 11px;
+  }
+
+  .fuel-stat strong {
+    font-size: 13px;
+  }
+
+  .fuel-stat-total strong {
+    font-size: 15px;
+  }
+}
+
+/* ==============================
+   Dark Mode
+============================== */
+
+[data-bs-theme="dark"] .fuel-record-card,
+[data-theme="dark"] .fuel-record-card,
+.dark .fuel-record-card {
+  background: #1e1e2d;
+  border-color: #2b2b40;
+}
+
+[data-bs-theme="dark"] .fuel-record-title h4,
+[data-theme="dark"] .fuel-record-title h4,
+.dark .fuel-record-title h4 {
+  color: #f5f5f5;
+}
+
+[data-bs-theme="dark"] .fuel-record-title span,
+[data-theme="dark"] .fuel-record-title span,
+.dark .fuel-record-title span {
+  color: #92929f;
+}
+
+[data-bs-theme="dark"] .fuel-record-header,
+[data-theme="dark"] .fuel-record-header,
+.dark .fuel-record-header {
+  border-bottom-color: #323248;
+}
+
+[data-bs-theme="dark"] .fuel-record-icon,
+[data-theme="dark"] .fuel-record-icon,
+.dark .fuel-record-icon {
+  background: #252f45;
+}
+
+[data-bs-theme="dark"] .fuel-stat,
+[data-theme="dark"] .fuel-stat,
+.dark .fuel-stat {
+  background: #252538;
+}
+
+[data-bs-theme="dark"] .fuel-stat-label,
+[data-theme="dark"] .fuel-stat-label,
+.dark .fuel-stat-label {
+  color: #a1a5b7;
+}
+
+[data-bs-theme="dark"] .fuel-stat strong,
+[data-theme="dark"] .fuel-stat strong,
+.dark .fuel-stat strong {
+  color: #f5f5f5;
+}
+
+[data-bs-theme="dark"] .fuel-stat strong small,
+[data-theme="dark"] .fuel-stat strong small,
+.dark .fuel-stat strong small {
+  color: #a1a5b7;
+}
+
+[data-bs-theme="dark"] .fuel-stat-total,
+[data-theme="dark"] .fuel-stat-total,
+.dark .fuel-stat-total {
+  background: #202f49;
+  border-color: #2c4264;
+}
+
+[data-bs-theme="dark"] .fuel-stat-total strong,
+[data-theme="dark"] .fuel-stat-total strong,
+.dark .fuel-stat-total strong {
+  color: #69b4ff;
+}
+
+[data-bs-theme="dark"] .fuel-edit-btn,
+[data-theme="dark"] .fuel-edit-btn,
+.dark .fuel-edit-btn {
+  background: #252f45;
+  color: #50a5ff;
+}
+
+[data-bs-theme="dark"] .fuel-delete-btn,
+[data-theme="dark"] .fuel-delete-btn,
+.dark .fuel-delete-btn {
+  background: #402633;
+  color: #f36b89;
+}
+
+[data-bs-theme="dark"] .fuel-confirm-no,
+[data-theme="dark"] .fuel-confirm-no,
+.dark .fuel-confirm-no {
+  background: #323248;
+  color: #eee;
+}
+
+[data-bs-theme="dark"] .fuel-no-consumption,
+[data-theme="dark"] .fuel-no-consumption,
+.dark .fuel-no-consumption {
+  color: #a1a5b7;
+}
+.fuel-page-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.fuel-page-card *,
+.fuel-page-card {
+  box-sizing: border-box;
+}
+
+.fuel-page-card .fuel-records-grid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fuel-page-card .fuel-record-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 575px) {
+  .fuel-page-card .fuel-records-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

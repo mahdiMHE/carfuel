@@ -1,0 +1,517 @@
+
+/* =====================================
+   Service Cards
+===================================== */
+
+.service-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.service-item-card,
+.service-item-card * {
+  box-sizing: border-box;
+}
+
+.service-item-card {
+  background: #fff;
+  border: 1px solid #edf0f4;
+  border-radius: 16px;
+  padding: 20px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.service-item-card:hover {
+  border-color: #d5e4fa;
+  box-shadow: 0 7px 22px rgba(30, 60, 100, .06);
+}
+
+/* Header */
+
+.service-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f1f4;
+}
+
+.service-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.service-card-icon {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eef5ff;
+  color: #3699ff;
+}
+
+.service-card-title {
+  min-width: 0;
+}
+
+.service-card-title h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: #181c32;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.service-card-title span {
+  font-size: 12px;
+  color: #a1a5b7;
+}
+
+/* Actions */
+
+.service-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.service-action-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.service-edit-btn {
+  background: #eef6ff;
+  color: #3699ff;
+}
+
+.service-edit-btn:hover {
+  background: #3699ff;
+  color: #fff;
+}
+
+.service-delete-btn {
+  background: #fff0f3;
+  color: #f1416c;
+}
+
+.service-delete-btn:hover {
+  background: #f1416c;
+  color: #fff;
+}
+
+/* Delete Confirmation */
+
+.service-delete-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.service-delete-confirm span {
+  color: #f1416c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.service-delete-confirm button {
+  border: none;
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.service-confirm-yes {
+  background: #f1416c;
+  color: #fff;
+}
+
+.service-confirm-no {
+  background: #f1f1f4;
+  color: #666;
+}
+
+.service-delete-confirm button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Main Information */
+
+.service-card-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 16px;
+}
+
+.service-info-box {
+  background: #f8f9fc;
+  border-radius: 11px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+  min-width: 0;
+  min-height: 76px;
+}
+
+.service-info-box > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #9296a8;
+}
+
+.service-info-box strong {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.8;
+  color: #181c32;
+  overflow-wrap: anywhere;
+}
+
+.service-info-box strong small {
+  font-size: 11px;
+  color: #9296a8;
+  font-weight: 500;
+}
+
+/* Price */
+
+.service-price-box {
+  grid-column: 1 / -1;
+  background: #eef5ff;
+  border: 1px solid #e1edff;
+}
+
+.service-price-box strong {
+  color: #2385ed;
+  font-size: 17px;
+}
+
+/* Expand Button */
+
+.service-expand-btn {
+  width: 100%;
+  margin-top: 13px;
+  padding: 12px 14px;
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+  background: #fff;
+  color: #3699ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.service-expand-btn:hover {
+  background: #f3f8ff;
+  border-color: #cfe3ff;
+}
+
+/* Additional Details */
+
+.service-card-details {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 11px;
+  background: #f8f9fc;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  animation: serviceDetailsIn .2s ease;
+}
+
+@keyframes serviceDetailsIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.service-detail-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 11px;
+  border-bottom: 1px dashed #e2e5ec;
+}
+
+.service-detail-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.service-detail-item > span {
+  font-size: 12px;
+  color: #9296a8;
+  font-weight: 600;
+}
+
+.service-detail-item > strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #181c32;
+  overflow-wrap: anywhere;
+}
+
+/* Filters */
+
+.service-filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.service-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  background: #e8fff3;
+  color: #17a66a;
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* =====================================
+   Responsive
+===================================== */
+
+@media (max-width: 991px) {
+  .service-cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .service-item-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .service-card-header {
+    gap: 8px;
+    padding-bottom: 14px;
+  }
+
+  .service-card-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+
+  .service-card-title h4 {
+    font-size: 14px;
+  }
+
+  .service-action-btn {
+    width: 33px;
+    height: 33px;
+  }
+
+  .service-card-main {
+    gap: 8px;
+    padding-top: 13px;
+  }
+
+  .service-info-box {
+    padding: 11px;
+    min-height: 70px;
+  }
+
+  .service-info-box > span {
+    font-size: 11px;
+  }
+
+  .service-info-box strong {
+    font-size: 13px;
+  }
+
+  .service-price-box strong {
+    font-size: 15px;
+  }
+
+  .service-expand-btn {
+    font-size: 12px;
+    padding: 11px;
+  }
+}
+
+/* =====================================
+   Dark Mode
+===================================== */
+
+[data-bs-theme="dark"] .service-item-card,
+[data-theme="dark"] .service-item-card,
+.dark .service-item-card {
+  background: #1e1e2d;
+  border-color: #2b2b40;
+}
+
+[data-bs-theme="dark"] .service-card-title h4,
+[data-theme="dark"] .service-card-title h4,
+.dark .service-card-title h4 {
+  color: #f5f5f5;
+}
+
+[data-bs-theme="dark"] .service-card-title span,
+[data-theme="dark"] .service-card-title span,
+.dark .service-card-title span {
+  color: #92929f;
+}
+
+[data-bs-theme="dark"] .service-card-header,
+[data-theme="dark"] .service-card-header,
+.dark .service-card-header {
+  border-bottom-color: #323248;
+}
+
+[data-bs-theme="dark"] .service-card-icon,
+[data-theme="dark"] .service-card-icon,
+.dark .service-card-icon {
+  background: #252f45;
+}
+
+[data-bs-theme="dark"] .service-info-box,
+[data-theme="dark"] .service-info-box,
+.dark .service-info-box {
+  background: #252538;
+}
+
+[data-bs-theme="dark"] .service-info-box strong,
+[data-theme="dark"] .service-info-box strong,
+.dark .service-info-box strong {
+  color: #f5f5f5;
+}
+
+[data-bs-theme="dark"] .service-info-box > span,
+[data-theme="dark"] .service-info-box > span,
+.dark .service-info-box > span {
+  color: #a1a5b7;
+}
+
+[data-bs-theme="dark"] .service-info-box strong small,
+[data-theme="dark"] .service-info-box strong small,
+.dark .service-info-box strong small {
+  color: #a1a5b7;
+}
+
+[data-bs-theme="dark"] .service-price-box,
+[data-theme="dark"] .service-price-box,
+.dark .service-price-box {
+  background: #202f49;
+  border-color: #2c4264;
+}
+
+[data-bs-theme="dark"] .service-price-box strong,
+[data-theme="dark"] .service-price-box strong,
+.dark .service-price-box strong {
+  color: #69b4ff;
+}
+
+[data-bs-theme="dark"] .service-expand-btn,
+[data-theme="dark"] .service-expand-btn,
+.dark .service-expand-btn {
+  background: #252538;
+  border-color: #323248;
+  color: #69b4ff;
+}
+
+[data-bs-theme="dark"] .service-expand-btn:hover,
+[data-theme="dark"] .service-expand-btn:hover,
+.dark .service-expand-btn:hover {
+  background: #252f45;
+}
+
+[data-bs-theme="dark"] .service-card-details,
+[data-theme="dark"] .service-card-details,
+.dark .service-card-details {
+  background: #252538;
+}
+
+[data-bs-theme="dark"] .service-detail-item,
+[data-theme="dark"] .service-detail-item,
+.dark .service-detail-item {
+  border-bottom-color: #3a3a50;
+}
+
+[data-bs-theme="dark"] .service-detail-item > strong,
+[data-theme="dark"] .service-detail-item > strong,
+.dark .service-detail-item > strong {
+  color: #f5f5f5;
+}
+
+[data-bs-theme="dark"] .service-detail-item > span,
+[data-theme="dark"] .service-detail-item > span,
+.dark .service-detail-item > span {
+  color: #a1a5b7;
+}
+
+[data-bs-theme="dark"] .service-filter-badge,
+[data-theme="dark"] .service-filter-badge,
+.dark .service-filter-badge {
+  background: #183c32;
+  color: #5bd6a0;
+}
+
+[data-bs-theme="dark"] .service-edit-btn,
+[data-theme="dark"] .service-edit-btn,
+.dark .service-edit-btn {
+  background: #252f45;
+  color: #50a5ff;
+}
+
+[data-bs-theme="dark"] .service-delete-btn,
+[data-theme="dark"] .service-delete-btn,
+.dark .service-delete-btn {
+  background: #402633;
+  color: #f36b89;
+}
+
+[data-bs-theme="dark"] .service-confirm-no,
+[data-theme="dark"] .service-confirm-no,
+.dark .service-confirm-no {
+  background: #323248;
+  color: #eee;
+}
