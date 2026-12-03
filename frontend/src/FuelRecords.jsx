@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2, Fuel } from 'lucide-react'
 import { zoneOf } from './Gauge'
 import { consumptionById } from './consumption'
 import EditFuelModal from './EditFuelModal'
@@ -221,7 +221,7 @@ export default function FuelRecords() {
 
                         <div className="fuel-record-heading">
                           <div className="fuel-record-icon">
-                            <span>⛽</span>
+                            <Fuel size={20} />
                           </div>
 
                           <div className="fuel-record-title">

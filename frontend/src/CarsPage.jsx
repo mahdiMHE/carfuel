@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2, Car } from 'lucide-react'
 import CarModal from './CarModal'
 import { useCars } from './useCars'
 import { useAuth } from './auth/AuthContext'
@@ -143,7 +143,7 @@ export default function CarsPage() {
 
                       <div className="car-item-title">
                         <div className="car-icon">
-                          <span>🚗</span>
+                          <Car size={20} />
                         </div>
 
                         <div>

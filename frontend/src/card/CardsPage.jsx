@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2, CreditCard } from 'lucide-react'
 import CardModal from './CardModal'
 import { useCards } from './useCards'
 import { useCars } from '../useCars' // فهرست ماشین‌ها برای مودال (اگر useCars.js جای دیگری است، مسیر را عوض کنید)
@@ -145,7 +145,7 @@ export default function CardsPage() {
 
                       <div className="fuel-card-heading">
                         <div className="fuel-card-icon">
-                          <span>💳</span>
+                          <CreditCard size={20} />
                         </div>
 
                         <div className="fuel-card-title">

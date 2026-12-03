@@ -154,7 +154,7 @@ class CardSerializer(FuelTotalsMixin, serializers.ModelSerializer):
 
 # ---------------- سوخت‌گیری ----------------
 class FuelEntrySerializer(serializers.ModelSerializer):
-    price_per_litre = serializers.ChoiceField(choices=[1500, 3000, 5000])
+    price_per_litre = serializers.ChoiceField(choices=[1500, 3000, 5000, 10000])
     fuel_date = serializers.DateField(required=False)
     car = OwnCarField(required=False, allow_null=True)    # اختیاری
     card = OwnCardField(required=False, allow_null=True)  # اختیاری
