@@ -8,10 +8,11 @@
     <title>سامانه مدیریت ماشین</title>
 
     <!-- ==== STYLE.CSS ==== -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/style1.css' %}" />
 
     <!-- ==== VAZIRMATN FONT ==== -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" />
+
   </head>
   <body>
     <!-- ==== HEADER ==== -->
@@ -43,8 +44,18 @@
           </ul>
         </div>
 
-        <button class="toggle_btn" id="toggle_btn">
-          <i class="ri-menu-line"></i>
+        <button class="toggle_btn" id="toggle_btn" aria-label="باز کردن منو">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                width="28" height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
         </button>
       </nav>
     </header>
@@ -134,17 +145,84 @@
       </div>
     </section>
 
-    <footer></footer>
+    <footer id="contact">
+      <div class="w">
+        <div class="fg">
+          <div style="max-width: 200px;"><a href="https://mhes.ir" class="logo" style="font-size:24px;margin-bottom:12px">
+              <img alt="Logo" src="{% static 'img/mhe.png' %}" />
+          </a>
+          </div>
+
+          <div>
+            <h6>لینک‌های سریع</h6>
+            <ul>
+              <li><a href="https://mhes.ir">درباره من</a></li>
+              <li><a href="https://github.com/mahdiMHE/carfuel">سورس کد پروژه</a></li>
+              <li><a href="http://instagram.com/mahdi_mhes">اینستاگرام</a></li>
+            </ul>
+          </div>
+          
+          <div>
+            <h6>تکنولوژی این سایت</h6>
+            <ul>
+              <li>Python</li>
+              <li>Django</li>
+              <li>React</li>
+              <li>SQLITE</li>
+            </ul>
+          </div>
+          <div>
+            <h6>تماس</h6>
+            <ul class="c">
+              <li>Fars, Fasa</li>
+              <li><a href="mailto:mahdi@mhes.ir">mahdi@mhes.ir</a></li>
+              <li><a href="tel:+989365164335">0936 516 4335</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="cp">© مهدی اشراقی، تمامی حقوق محفوظ است.</div>
+      </div>
+    </footer>
 
     <!-- ==== MOBILE MENU TOGGLE ==== -->
     <script>
-      const menu = document.getElementById("nav_menu");
-      document
-        .getElementById("toggle_btn")
-        .addEventListener("click", () => menu.classList.add("show"));
-      document
-        .getElementById("close_btn")
-        .addEventListener("click", () => menu.classList.remove("show"));
+      document.addEventListener("DOMContentLoaded", function () {
+        const menu = document.getElementById("nav_menu");
+        const toggleBtn = document.getElementById("toggle_btn");
+        const closeBtn = document.getElementById("close_btn");
+
+        if (!menu || !toggleBtn || !closeBtn) return;
+
+        // باز کردن منو
+        toggleBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          menu.classList.add("show");
+          document.body.style.overflow = "hidden";
+        });
+
+        // بستن منو
+        closeBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          menu.classList.remove("show");
+          document.body.style.overflow = "";
+        });
+
+        // کلیک بیرون از منو → بستن
+        document.addEventListener("click", function (e) {
+          if (menu.classList.contains("show") && !menu.contains(e.target) && e.target !== toggleBtn) {
+            menu.classList.remove("show");
+            document.body.style.overflow = "";
+          }
+        });
+
+        // بستن با کلید Escape
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && menu.classList.contains("show")) {
+            menu.classList.remove("show");
+            document.body.style.overflow = "";
+          }
+        });
+      });
     </script>
   </body>
 </html>
