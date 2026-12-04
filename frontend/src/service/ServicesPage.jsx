@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import OtherServicesSection from './OtherServicesSection'
 import {
   Pencil,
   Trash2,
@@ -427,6 +428,9 @@ export default function ServicesPage() {
           )}
         </div>
       </div>
+      
+      {/* سرویس های دیگر */}
+      <OtherServicesSection fuel={fuel} services={services} />
     </>
   )
 }
