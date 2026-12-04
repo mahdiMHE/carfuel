@@ -5,6 +5,7 @@ import { useCars } from './useCars'
 import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
 import './assets/CarsPage.css'
+import { useServiceSummary } from './service/useServiceSummary'
 
 const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
 
@@ -17,6 +18,7 @@ export default function CarsPage() {
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
   const [flash, setFlash] = useState('')
+  const { summary } = useServiceSummary()
 
   // پیام موفقیت بعد از ۵ ثانیه بسته می‌شود
   useEffect(() => {
@@ -218,14 +220,6 @@ export default function CarsPage() {
                         </strong>
                       </div>
 
-                      {/* <div className="car-stat">
-                        <span className="car-stat-label">مصرف کل</span>
-                        <strong>
-                          {nf(c.total_litres ?? 0, 2)}
-                          <small> لیتر</small>
-                        </strong>
-                      </div> */}
-
                       <div className="car-stat">
                         <span className="car-stat-label">هزینه کل سوخت‌گیری</span>
                         <strong>
@@ -234,15 +228,20 @@ export default function CarsPage() {
                         </strong>
                       </div>
 
-                      <div className="car-stat">
+
+                      <div className="car-stat car-stat-full">
                         <span className="car-stat-label">تعداد سرویس</span>
                         <strong>{nf(c.service_count ?? 0)}</strong>
-                      </div>
-
-                      <div className="car-stat ">
                         <span className="car-stat-label">هزینه کل سرویس</span>
                         <strong>
-                          {nf(c.total_price_service ?? 0, 2)}
+                          {(summary[c.id]?.titles ?? []).length
+                              ? summary[c.id].titles.map((t) => (
+                                  <span key={t} className="badge badge-light-primary me-1 mb-1">{t}</span>
+                                ))
+                              : '—'}
+                        </strong>
+                        <strong>
+                          {nf(summary[c.id]?.total_price ?? 0)}
                           <small> تومان</small>
                         </strong>
                       </div>

@@ -242,11 +242,16 @@ export default function ServiceFormPage() {
               <Field label="سرویس" required error={errors.service_type}>
                 <select className="form-select form-select-solid" value={type} disabled={isEdit}
                         onChange={(e) => {
+                          if (e.target.value === 'other') {            // ← جدید
+                            navigate('/fuel/services/other/new')
+                            return
+                          }
                           setType(e.target.value)
                           clear('service_type')
                         }}>
                   <option value="">انتخاب سرویس</option>
                   {SERVICE_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  {!isEdit && <option value="other">سرویس‌های دیگر (شمع، صافی بنزین، تسمه تایم، ...)</option>}
                 </select>
               </Field>
             </div>
