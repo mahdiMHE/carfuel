@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { getCsrf } from '../auth/csrf'
 
@@ -36,7 +37,9 @@ function Field({ label, required, error, hint, children }) {
 }
 
 export default function ProfilePage() {
-  const { user, ready, requireAuth, refreshUser, updateUser } = useAuth()
+  const { user, ready, requireAuth, refreshUser, updateUser, logout } = useAuth()
+  // حالت نمایش را MetronicLayout از طریق <Outlet context> می‌دهد
+  const { themeMode, setThemeMode } = useOutletContext() ?? {}
   const username = user?.username ?? null
 
   const [loadState, setLoadState] = useState('loading') // loading | ready | auth | error
@@ -315,6 +318,43 @@ export default function ProfilePage() {
                   بعد از تغییر رمز، حساب شما از مرورگرها و دستگاه‌های دیگر خارج می‌شود.
                 </p>
               </form>
+            </div>
+          </div>
+        </div>
+
+        {/* ---------- تنظیمات: در موبایل منوی کاربر کنار سایدبار نیست ---------- */}
+        <div className="col-12">
+          <div className="card card-flush mb-5 mb-xl-10">
+            <div className="card-header pt-7">
+              <h3 className="card-title align-items-start flex-column">
+                <span className="card-label fw-bold text-gray-900">تنظیمات</span>
+                <span className="text-gray-500 mt-1 fw-semibold fs-6">حالت نمایش و خروج از حساب</span>
+              </h3>
+            </div>
+            <div className="card-body">
+              {setThemeMode && (
+                <>
+                  <div className="fw-semibold text-gray-800 mb-4">حالت نمایش</div>
+                  <div className="d-flex flex-wrap gap-8 mb-2">
+                    {[
+                      ['light', 'روشن'],
+                      ['dark', 'تاریک'],
+                      ['system', 'سیستم'],
+                    ].map(([value, label]) => (
+                      <div key={value} className="form-check form-check-custom form-check-solid">
+                        <input className="form-check-input" type="radio" name="theme-mode"
+                               id={`theme-${value}`} checked={themeMode === value}
+                               onChange={() => setThemeMode(value)} />
+                        <label className="form-check-label text-gray-700" htmlFor={`theme-${value}`}>{label}</label>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="separator my-6" />
+                </>
+              )}
+              <button type="button" className="btn btn-light-danger" onClick={logout}>
+                خروج از حساب
+              </button>
             </div>
           </div>
         </div>
