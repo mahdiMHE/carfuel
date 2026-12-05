@@ -35,7 +35,7 @@ const reminderText = (r) => {
  * یادآوری و سابقه‌ی «سرویس‌های دیگر» (تسمه تایم، صافی بنزین، شمع و وایر، ...).
  * fuel و services (تعویض روغن) را ServicesPage می‌دهد؛ فقط برای کیلومتر فعلی ماشین‌ها لازم‌اند.
  */
-export default function OtherServicesSection({ fuel = [], services = [] }) {
+export default function OtherServicesSection({ fuel = [], services = [], carId = null }) {
   const [visits, setVisits] = useState([])
   const [state, setState] = useState('loading') // loading | ready | auth | error
   const [confirmId, setConfirmId] = useState(null)
@@ -88,7 +88,15 @@ export default function OtherServicesSection({ fuel = [], services = [] }) {
     }
   }
 
-  const reminders = useMemo(() => computeOtherReminders(visits, fuel, services), [visits, fuel, services])
+  // کیلومتر فعلی از همه‌ی داده‌ها حساب می‌شود؛ بعد فقط ماشین انتخاب‌شده نمایش داده می‌شود
+  const reminders = useMemo(() => {
+    const all = computeOtherReminders(visits, fuel, services)
+    return carId ? all.filter((r) => r.carId === carId) : all
+  }, [visits, fuel, services, carId])
+  const shownVisits = useMemo(
+    () => (carId ? visits.filter((v) => v.car === carId) : visits),
+    [visits, carId]
+  )
 
   if (state === 'loading') {
     return (
@@ -153,9 +161,9 @@ export default function OtherServicesSection({ fuel = [], services = [] }) {
           <h3 className="card-title align-items-start flex-column">
             <span className="card-label fw-bold text-gray-900">سایر سرویس‌ها</span>
             <span className="text-gray-500 mt-1 fw-semibold fs-6">
-              {visits.length === 0
+              {shownVisits.length === 0
                 ? 'تسمه تایم، صافی بنزین، شمع و وایر و ...'
-                : `${nf(visits.length)} ثبت`}
+                : `${nf(shownVisits.length)} ثبت`}
             </span>
           </h3>
           <div className="card-toolbar">
@@ -164,8 +172,10 @@ export default function OtherServicesSection({ fuel = [], services = [] }) {
         </div>
 
         <div className="card-body">
-          {visits.length === 0 ? (
-            <p className="text-center text-gray-500 py-10 mb-0">هنوز سرویس دیگری ثبت نشده است.</p>
+          {shownVisits.length === 0 ? (
+            <p className="text-center text-gray-500 py-10 mb-0">
+              {carId ? 'برای این ماشین سرویس دیگری ثبت نشده است.' : 'هنوز سرویس دیگری ثبت نشده است.'}
+            </p>
           ) : (
             <div className="table-responsive">
               <table className="table align-middle table-row-dashed fs-6 gy-3">
@@ -181,7 +191,7 @@ export default function OtherServicesSection({ fuel = [], services = [] }) {
                   </tr>
                 </thead>
                 <tbody className="fw-bold text-gray-600">
-                  {visits.map((v) => (
+                  {shownVisits.map((v) => (
                     <tr key={v.id}>
                       <td className="text-gray-900">{fmtDate(v.service_date)}</td>
                       <td className="text-center">{v.car_name}</td>
