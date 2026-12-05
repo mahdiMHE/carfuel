@@ -12,6 +12,8 @@ import { useAuth } from '../auth/AuthContext'
 import { getCsrf } from '../auth/csrf'
 import { computeReminders } from './serviceReminders'
 import '../assets/ServicesPage.css'
+import CarFilter from '../CarFilter.jsx'
+import { useCarFilter } from '../carFilter'
 
 const SERVICES_URL = '/api/services/'
 const FUEL_URL = '/api/fuel/' // فقط برای کیلومتر فعلی ماشین‌ها (محاسبه‌ی یادآوری)
@@ -45,6 +47,7 @@ export default function ServicesPage() {
   const { user, ready, requireAuth, refreshUser } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const [carId, setCarId] = useCarFilter()
 
   const [services, setServices] = useState([])
   const [fuel, setFuel] = useState([])
@@ -157,7 +160,15 @@ export default function ServicesPage() {
     }
   }
 
-  const reminders = useMemo(() => computeReminders(services, fuel), [services, fuel])
+  const reminders = useMemo(() => {
+    const all = computeReminders(services, fuel)
+    return carId ? all.filter((r) => r.carId === carId) : all
+  }, [services, fuel, carId])
+
+  const shownServices = useMemo(
+    () => (carId ? services.filter((s) => s.car === carId) : services),
+    [services, carId]
+  )
 
   if (!ready || state === 'loading') {
     return (
@@ -203,6 +214,12 @@ export default function ServicesPage() {
       )}
       {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
 
+      {/* فیلتر ماشین */}
+      <div className="d-flex align-items-center justify-content-end gap-3 mb-5">
+        <span className="text-gray-600 fs-7">نمایش:</span>
+        <CarFilter carId={carId} onChange={setCarId} />
+      </div>
+
       {/* یادآوری تعویض روغن */}
       {reminders.length > 0 && (
         <div className="card card-flush mb-5">
@@ -237,7 +254,9 @@ export default function ServicesPage() {
           <h3 className="card-title align-items-start flex-column">
             <span className="card-label fw-bold text-gray-900">سابقه‌ی سرویس‌ها</span>
             <span className="text-gray-500 mt-1 fw-semibold fs-6">
-              {services.length === 0 ? 'هنوز سرویسی ثبت نشده است' : `${nf(services.length)} سرویس ثبت شده است`}
+              {shownServices.length === 0
+                ? (carId ? 'برای این ماشین سرویسی ثبت نشده است' : 'هنوز سرویسی ثبت نشده است')
+                : `${nf(shownServices.length)} سرویس ثبت شده است`}
             </span>
           </h3>
           <div className="card-toolbar">
@@ -246,17 +265,23 @@ export default function ServicesPage() {
         </div>
 
         <div className="card-body">
-          {services.length === 0 ? (
+          {shownServices.length === 0 ? (
             <div className="text-center py-10">
-              <p className="text-gray-500 mb-5">سرویس‌های انجام‌شده روی ماشین‌هایتان را اینجا ثبت کنید.</p>
-              <Link to="/fuel/services/new" className="btn btn-primary">ثبت اولین سرویس</Link>
+              <p className="text-gray-500 mb-5">
+                {carId
+                  ? 'برای این ماشین سرویسی ثبت نشده است.'
+                  : 'سرویس‌های انجام‌شده روی ماشین‌هایتان را اینجا ثبت کنید.'}
+              </p>
+              {!carId && (
+                <Link to="/fuel/services/new" className="btn btn-primary">ثبت اولین سرویس</Link>
+              )}
             </div>
           ) : (
             <>
             
                 <div className="service-cards-grid" dir="rtl">
 
-                  {services.map((s) => {
+                  {shownServices.map((s) => {
                     const filters = [
                       s.oil_filter_changed && 'فیلتر روغن',
                       s.air_filter_changed && 'فیلتر هوا',
@@ -430,7 +455,7 @@ export default function ServicesPage() {
       </div>
       
       {/* سرویس های دیگر */}
-      <OtherServicesSection fuel={fuel} services={services} />
+      <OtherServicesSection fuel={fuel} services={services} carId={carId} />
     </>
   )
 }

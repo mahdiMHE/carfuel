@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Trash2, Car } from 'lucide-react'
+import { Pencil, Trash2, Car, ChevronLeft } from 'lucide-react'     // ChevronLeft اضافه شد
+import { Link } from 'react-router-dom'
 import CarModal from './CarModal'
 import { useCars } from './useCars'
 import { useAuth } from './auth/AuthContext'
@@ -211,7 +212,11 @@ export default function CarsPage() {
                     {/* اطلاعات ماشین */}
                     <div className="car-item-body">
 
-                      <div className="car-stat">
+                      <div className="car-stat car-stat-clickable">
+                        <Link to={`/fuel?car=${c.id}`}
+                        className="car-stat-cover"
+                        aria-label={`مشاهده‌ی لیست سوخت‌گیری‌های ${c.name}`} />
+                        <ChevronLeft size={16} className="car-stat-chevron" aria-hidden="true" />
                         <span className="car-stat-label">تعداد سوخت‌گیری</span>
                         <strong>{nf(c.fuel_count ?? 0)}</strong>
                         <strong>
@@ -220,7 +225,10 @@ export default function CarsPage() {
                         </strong>
                       </div>
 
-                      <div className="car-stat">
+                      <div className="car-stat car-stat-clickable">
+                        <Link to={`/fuel?car=${c.id}`} className="car-stat-cover"
+                              aria-label={`مشاهده‌ی لیست سوخت‌گیری‌های ${c.name}`} />
+                        <ChevronLeft size={16} className="car-stat-chevron" aria-hidden="true" />
                         <span className="car-stat-label">هزینه کل سوخت‌گیری</span>
                         <strong>
                           {nf(c.total_price ?? 0, 2)}
@@ -229,9 +237,12 @@ export default function CarsPage() {
                       </div>
 
 
-                      <div className="car-stat car-stat-full">
+                      <div className="car-stat car-stat-full car-stat-clickable">
+                        <Link to={`/fuel/services?car=${c.id}`} className="car-stat-cover"
+                              aria-label={`مشاهده‌ی لیست سرویس‌های ${c.name}`} />
+                        <ChevronLeft size={16} className="car-stat-chevron" aria-hidden="true" />
                         <span className="car-stat-label">تعداد سرویس</span>
-                        <strong>{nf(c.service_count ?? 0)}</strong>
+                        <strong>{nf(summary[c.id]?.service_count ?? c.service_count ?? 0)}</strong>
                         <span className="car-stat-label">هزینه کل سرویس</span>
                         <strong>
                           {(summary[c.id]?.titles ?? []).length

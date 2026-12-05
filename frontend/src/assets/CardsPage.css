@@ -368,3 +368,45 @@
   background: #323248;
   color: #eee;
 }
+/* assets/CarsPage.css — به انتهای فایل اضافه کنید: باکس‌های قابل کلیک در کارت ماشین */
+.car-stat-clickable {
+  position: relative;            /* لینک پوششی داخل همین باکس قرار می‌گیرد */
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.car-stat-clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .1);
+}
+
+/* لینک نامرئی که کل باکس را می‌پوشاند (لینک واقعی است: با کیبورد و صفحه‌خوان هم کار می‌کند) */
+.car-stat-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.car-stat-cover:focus-visible {
+  outline: 3px solid rgba(47, 123, 255, .45);
+  outline-offset: 2px;
+}
+
+/* فلش کوچک گوشه‌ی باکس: نشان می‌دهد قابل کلیک است */
+.car-stat-chevron {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  opacity: .45;
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.car-stat-clickable:hover .car-stat-chevron {
+  opacity: 1;
+  transform: translateX(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-stat-clickable,
+  .car-stat-chevron { transition: none; }
+  .car-stat-clickable:hover { transform: none; }
+}

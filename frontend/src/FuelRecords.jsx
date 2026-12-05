@@ -10,6 +10,8 @@ import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
 import './assets/FuelRecords.css'
 
+import CarFilter from './CarFilter.jsx'
+import { useCarFilter } from './carFilter'
 const CURRENCY = 'تومان'
 const API_URL = '/api/fuel/' // لیست (GET) و ثبت (POST)؛ ویرایش و حذف: /api/fuel/<id>/
 const BADGE = { green: 'badge-light-success', yellow: 'badge-light-warning', red: 'badge-light-danger' }
@@ -32,7 +34,7 @@ export default function FuelRecords() {
   const { cards } = useCards() // برای انتخاب کارت سوخت در مودال ویرایش
   const [entries, setEntries] = useState([])
   const [state, setState] = useState('loading') // loading | ready | auth | error
-
+  const [carId, setCarId] = useCarFilter()
   const [editing, setEditing] = useState(null)
   const [confirmId, setConfirmId] = useState(null)
   const [busyId, setBusyId] = useState(null)
@@ -144,6 +146,12 @@ export default function FuelRecords() {
     [entries]
   )
 
+  // مصرف هر ردیف از همه‌ی داده‌ها محاسبه می‌شود؛ فقط نمایش بر اساس ماشین فیلتر می‌شود
+  const shownRows = useMemo(
+    () => (carId ? rows.filter((r) => r.car === carId) : rows),
+    [rows, carId]
+  )
+
   if (!ready || state === 'loading') {
     return (
       <div className="card card-flush mb-5 mb-xl-10">
@@ -194,22 +202,25 @@ export default function FuelRecords() {
           <h3 className="card-title align-items-start flex-column">
             <span className="card-label fw-bold text-gray-900">سوابق سوخت‌گیری</span>
             <span className="text-gray-500 mt-1 fw-semibold fs-6">
-              مجموع {nf(rows.length)} سوخت‌گیری ثبت شده است
+              مجموع {nf(shownRows.length)} سوخت‌گیری ثبت شده است
             </span>
           </h3>
-          <div className="card-toolbar">
+          <div className="card-toolbar d-flex flex-wrap align-items-center gap-3">
+            <CarFilter carId={carId} onChange={setCarId} />
             <Link to="/fuel/new" className="btn btn-sm btn-primary">ثبت سوخت‌گیری جدید</Link>
           </div>
         </div>
 
         <div className="card-body">
-          {rows.length === 0 ? (
-            <p className="text-center text-gray-500 py-10 mb-0">هنوز سوخت‌گیری ثبت نشده است.</p>
+          {shownRows.length === 0 ? (
+            <p className="text-center text-gray-500 py-10 mb-0">
+              {carId ? 'برای این ماشین سوخت‌گیری ثبت نشده است.' : 'هنوز سوخت‌گیری ثبت نشده است.'}
+            </p>
           ) : (
             <>
 
               <div className="fuel-records-grid" dir="rtl">
-                {rows.map((r) => {
+                {shownRows.map((r) => {
                   const c = consumption.get(r.id)
                   const zone = c === undefined ? null : zoneOf(c)
 
