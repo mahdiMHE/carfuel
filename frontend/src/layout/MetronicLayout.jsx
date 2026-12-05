@@ -7,6 +7,8 @@ import UserDropdown from './UserDropdown'
 import './layout.css'
 import './dark.css'
 import { serviceMenu } from '../service/menu'
+import MobileNav from './MobileNav.jsx'
+import './mobile-nav.css'
 
 // فایل‌های قالب از استاتیک جنگو (همان فایل‌هایی که در قالب HTML استفاده می‌کردید)
 const THEME_CSS = '/static/metronic8/demo55/style.bundle.rtl.css'
@@ -55,6 +57,7 @@ export default function MetronicLayout() {
   return (
     <div className="d-flex flex-column flex-root app-root" id="kt_app_root">
       <div className="app-page flex-column flex-column-fluid" id="kt_app_page">
+        {isMobile && <MobileNav />}
         {/* ---------- Header ---------- */}
         <div id="kt_app_header" className="app-header">
           <div
@@ -63,26 +66,17 @@ export default function MetronicLayout() {
           >
             {/* دکمه‌ی منو در موبایل */}
             <div className="d-flex align-items-center d-block d-lg-none ms-n3">
-              <button
-                type="button"
-                className="btn btn-icon btn-active-color-primary w-35px h-35px me-1"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="باز کردن منو"
-              >
-                <MenuIcon size={22} />
-              </button>
+              
               <Link to="/fuel">
                 <img alt="Logo" src={currentLogo} className="h-50px" />
               </Link>
             </div>
-            {/*<div className="app-navbar flex-lg-grow-1" id="kt_app_header_navbar">
-              <div className="app-navbar-item d-flex align-items-stretch flex-lg-grow-1 me-1 me-lg-0" />
-                <div className="app-navbar-item ms-1 ms-md-3">
-                  <Link to="/fuel/new" className="btn btn-sm btn-primary">
-                    ثبت سوخت‌گیری
-                  </Link>
-                </div>
-            </div> */}
+            <div className="app-navbar-item ms-1 ms-md-3 d-lg-none">
+              <Link to="/fuel/dashboard" className="btn btn-icon btn-sm btn-light"
+                    aria-label="آمار و مصرف" title="آمار و مصرف">
+                <Gauge size={18} />
+              </Link>
+            </div>
             
           </div>
         </div>
@@ -172,7 +166,7 @@ export default function MetronicLayout() {
                       <bdi dir="ltr">/static</bdi> در Vite تنظیم است.
                     </div>
                   )}
-                  <Outlet />
+                  <Outlet context={{ themeMode, setThemeMode }} />
                 </div>
               </div>
             </div>
