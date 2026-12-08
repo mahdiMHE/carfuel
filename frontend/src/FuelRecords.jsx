@@ -8,7 +8,7 @@ import { useCars } from './useCars'
 import { useCards } from './card/useCards'
 import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
-import './assets/FuelRecords.css'
+import './assets/DataCards.css'
 
 import CarFilter from './CarFilter.jsx'
 import { useCarFilter } from './carFilter'
@@ -197,8 +197,8 @@ export default function FuelRecords() {
       )}
       {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
 
-      <div className="card card-flush mb-5 mb-xl-10 fuel-page-card">
-        <div className="card-header pt-7">
+      <div className="card card-flush mb-5 mb-xl-10 dc-page-card">
+        <div className="card-header">
           <h3 className="card-title align-items-start flex-column">
             <span className="card-label fw-bold text-gray-900">سوابق سوخت‌گیری</span>
             <span className="text-gray-500 mt-1 fw-semibold fs-6">
@@ -211,6 +211,8 @@ export default function FuelRecords() {
           </div>
         </div>
 
+        
+      </div>
         <div className="card-body">
           {shownRows.length === 0 ? (
             <p className="text-center text-gray-500 py-10 mb-0">
@@ -219,38 +221,38 @@ export default function FuelRecords() {
           ) : (
             <>
 
-              <div className="fuel-records-grid" dir="rtl">
+              <div className="dc-grid" dir="rtl">
                 {shownRows.map((r) => {
                   const c = consumption.get(r.id)
                   const zone = c === undefined ? null : zoneOf(c)
 
                   return (
-                    <div className="fuel-record-card" key={r.id}>
+                    <div className="dc-card" key={r.id}>
 
                       {/* هدر کارت */}
-                      <div className="fuel-record-header">
+                      <div className="dc-header">
 
-                        <div className="fuel-record-heading">
-                          <div className="fuel-record-icon">
+                        <div className="dc-heading">
+                          <div className="dc-icon">
                             <Fuel size={20} />
                           </div>
 
-                          <div className="fuel-record-title">
+                          <div className="dc-title">
                             <h4>{r.car_name ?? 'بدون ماشین'}</h4>
                             <span>{fmtDate(r.fuel_date)}</span>
                           </div>
                         </div>
 
                         {/* عملیات */}
-                        <div className="fuel-record-actions">
+                        <div className="dc-actions">
 
                           {confirmId === r.id ? (
-                            <div className="fuel-delete-confirm">
+                            <div className="dc-delete-confirm">
                               <span>حذف شود؟</span>
 
                               <button
                                 type="button"
-                                className="fuel-confirm-yes"
+                                className="dc-confirm-yes"
                                 disabled={busyId === r.id}
                                 onClick={() => deleteEntry(r.id)}
                               >
@@ -259,7 +261,7 @@ export default function FuelRecords() {
 
                               <button
                                 type="button"
-                                className="fuel-confirm-no"
+                                className="dc-confirm-no"
                                 disabled={busyId === r.id}
                                 onClick={() => setConfirmId(null)}
                               >
@@ -270,7 +272,7 @@ export default function FuelRecords() {
                             <>
                               <button
                                 type="button"
-                                className="fuel-action-btn fuel-edit-btn"
+                                className="dc-action-btn dc-edit-btn"
                                 title="ویرایش"
                                 aria-label={`ویرایش سوخت‌گیری ${fmtDate(r.fuel_date)}`}
                                 onClick={() => setEditing(r)}
@@ -280,7 +282,7 @@ export default function FuelRecords() {
 
                               <button
                                 type="button"
-                                className="fuel-action-btn fuel-delete-btn"
+                                className="dc-action-btn dc-delete-btn"
                                 title="حذف"
                                 aria-label={`حذف سوخت‌گیری ${fmtDate(r.fuel_date)}`}
                                 onClick={() => {
@@ -297,31 +299,31 @@ export default function FuelRecords() {
                       </div>
 
                       {/* اطلاعات سوخت‌گیری */}
-                      <div className="fuel-record-body">
+                      <div className="dc-body">
 
-                        <div className="fuel-stat">
-                          <span className="fuel-stat-label">کارت سوخت</span>
+                        <div className="dc-stat">
+                          <span className="dc-stat-label">کارت سوخت</span>
                           <strong>{r.card_name ?? '—'}</strong>
                         </div>
 
-                        <div className="fuel-stat">
-                          <span className="fuel-stat-label">کیلومتر خودرو</span>
+                        <div className="dc-stat">
+                          <span className="dc-stat-label">کیلومتر خودرو</span>
                           <strong>
                             {r.odo == null ? '—' : nf(r.odo)}
                             {r.odo != null && <small> کیلومتر</small>}
                           </strong>
                         </div>
 
-                        <div className="fuel-stat">
-                          <span className="fuel-stat-label">مقدار سوخت</span>
+                        <div className="dc-stat">
+                          <span className="dc-stat-label">مقدار سوخت</span>
                           <strong>
                             {r.litre == null ? '—' : nf(r.litre, 2)}
                             {r.litre != null && <small> لیتر</small>}
                           </strong>
                         </div>
 
-                        <div className="fuel-stat">
-                          <span className="fuel-stat-label">قیمت هر لیتر</span>
+                        <div className="dc-stat">
+                          <span className="dc-stat-label">قیمت هر لیتر</span>
                           <strong>
                             {r.price_per_litre == null
                               ? '—'
@@ -331,8 +333,8 @@ export default function FuelRecords() {
                         </div>
 
                         {/* مبلغ کل */}
-                        <div className="fuel-stat fuel-stat-total">
-                          <span className="fuel-stat-label">مبلغ کل سوخت‌گیری</span>
+                        <div className="dc-stat dc-stat-total">
+                          <span className="dc-stat-label">مبلغ کل سوخت‌گیری</span>
                           <strong>
                             {r.price == null ? '—' : nf(r.price)}
                             {r.price != null && <small> تومان</small>}
@@ -340,16 +342,16 @@ export default function FuelRecords() {
                         </div>
 
                         {/* میزان مصرف */}
-                        <div className="fuel-stat fuel-stat-consumption">
-                          <span className="fuel-stat-label">مصرف سوخت</span>
+                        <div className="dc-stat">
+                          <span className="dc-stat-label">مصرف سوخت</span>
 
-                          <div className="fuel-consumption-value">
+                          <div className="dc-consumption-value">
                             {zone ? (
                               <span className={`badge py-3 px-4 fs-7 ${BADGE[zone.key]}`}>
                                 {nf(c, 1)} · {zone.label}
                               </span>
                             ) : (
-                              <span className="fuel-no-consumption">—</span>
+                              <span className="dc-no-consumption">—</span>
                             )}
                           </div>
                         </div>
@@ -363,8 +365,6 @@ export default function FuelRecords() {
             </>
           )}
         </div>
-      </div>
-
       {editing && (
         <EditFuelModal
           entry={editing}

@@ -9,3 +9,4 @@ __pycache__/
 *.py[cod]
 *$py.class
 db.sqlite3-journal
+homepage/templates/_bkp_index.html

@@ -18,7 +18,7 @@ html[data-bs-theme="dark"] {
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   max-width: 520px;
   margin-inline: auto;
-  height: 64px;
+  height: 55px;
   padding: 0 8px;
   display: flex;
   align-items: center;

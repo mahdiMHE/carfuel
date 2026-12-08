@@ -1,0 +1,483 @@
+/* ==========================================================================
+   DataCards.css — استایل مشترک کارت‌های داده
+   استفاده در: CarsPage، CardsPage (کارت سوخت) و FuelRecords (سوابق سوخت‌گیری)
+   پیشوند dc- = data card
+
+   ساختار هر کارت:
+     .dc-card
+       .dc-header
+         .dc-heading  →  .dc-icon  +  .dc-title (h4 + span)
+         .dc-actions  →  .dc-action-btn (.dc-edit-btn | .dc-delete-btn)  یا  .dc-delete-confirm
+       .dc-body       →  چند .dc-stat (.dc-stat-label + strong)
+   ========================================================================== */
+
+/* ---------- کارت اصلی صفحه (عنوان + دکمه) — جلوگیری از سرریز افقی در موبایل ---------- */
+.dc-page-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dc-page-card,
+.dc-page-card * {
+  box-sizing: border-box;
+}
+
+.dc-page-card .card-header,
+.dc-page-card .card-body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.dc-page-card .card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dc-page-card .card-title {
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+/* بدون flex-shrink: 0 تا نوار ابزاری که چند عنصر دارد (فیلتر + دکمه) بتواند بشکند */
+.dc-page-card .card-toolbar {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dc-page-card .card-toolbar .btn {
+  white-space: nowrap;
+}
+
+/* ---------- شبکه‌ی کارت‌ها ---------- */
+.dc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* ---------- کارت ---------- */
+.dc-card {
+  background: #fff;
+  border: 1px solid #edf0f4;
+  border-radius: 16px;
+  padding: 20px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  transition: all 0.25s ease;
+}
+
+.dc-card:hover {
+  border-color: #d5e4fa;
+  box-shadow: 0 8px 24px rgba(30, 60, 100, 0.07);
+  transform: translateY(-2px);
+}
+
+/* ---------- هدر کارت ---------- */
+.dc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #f0f1f4;
+}
+
+.dc-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dc-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef5ff;
+  border-radius: 12px;
+  font-size: 23px;
+}
+
+.dc-title {
+  min-width: 0;
+}
+
+.dc-title h4 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #181c32;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.dc-title span {
+  font-size: 12px;
+  color: #a1a5b7;
+}
+
+/* ---------- دکمه‌های ویرایش و حذف ---------- */
+.dc-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.dc-action-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dc-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dc-edit-btn {
+  color: #3699ff;
+  background: #eef6ff;
+}
+
+.dc-edit-btn:hover {
+  background: #3699ff;
+  color: #fff;
+}
+
+.dc-delete-btn {
+  color: #f1416c;
+  background: #fff0f3;
+}
+
+.dc-delete-btn:hover {
+  background: #f1416c;
+  color: #fff;
+}
+
+/* ---------- تأیید حذف ---------- */
+.dc-delete-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.dc-delete-confirm span {
+  font-size: 12px;
+  color: #f1416c;
+  font-weight: 700;
+}
+
+.dc-delete-confirm button {
+  border: none;
+  border-radius: 7px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dc-delete-confirm button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dc-confirm-yes {
+  background: #f1416c;
+  color: #fff;
+}
+
+.dc-confirm-no {
+  background: #f1f1f4;
+  color: #666;
+}
+
+/* ---------- بدنه‌ی کارت: باکس‌های آمار ---------- */
+.dc-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 17px;
+}
+
+.dc-stat {
+  background: #f8f9fc;
+  border-radius: 11px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  min-height: 78px;
+}
+
+/* باکس تمام‌عرض (مثلاً هزینه‌ی کل یا سرویس‌ها) */
+.dc-stat-full {
+  grid-column: 1 / -1;
+}
+
+.dc-stat-label {
+  color: #9296a8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dc-stat strong {
+  color: #181c32;
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+
+.dc-stat strong small {
+  color: #9296a8;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* باکس مبلغ کل (آبی) */
+.dc-stat-total {
+  background: #eef5ff;
+  border: 1px solid #e1edff;
+}
+
+.dc-stat-total strong {
+  color: #2385ed;
+  font-size: 18px;
+}
+
+/* مصرف (لیتر در ۱۰۰ کیلومتر) در سوابق سوخت‌گیری */
+.dc-consumption-value {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.dc-no-consumption {
+  color: #9296a8;
+  font-size: 15px;
+}
+
+/* ---------- باکس قابل کلیک (لینک به لیست جزئیات) ---------- */
+.dc-stat-clickable {
+  position: relative; /* لینک پوششی داخل همین باکس قرار می‌گیرد */
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dc-stat-clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* لینک نامرئی که کل باکس را می‌پوشاند (لینک واقعی است: با کیبورد و صفحه‌خوان هم کار می‌کند) */
+.dc-stat-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.dc-stat-cover:focus-visible {
+  outline: 3px solid rgba(47, 123, 255, 0.45);
+  outline-offset: 2px;
+}
+
+/* فلش کوچک گوشه‌ی باکس: نشان می‌دهد قابل کلیک است */
+.dc-stat-chevron {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.dc-stat-clickable:hover .dc-stat-chevron {
+  opacity: 1;
+  transform: translateX(-3px);
+}
+
+/* ==========================================================================
+   تبلت و موبایل
+   ========================================================================== */
+@media (max-width: 991px) {
+  .dc-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 575px) {
+  .dc-page-card .card-header {
+    padding: 18px 15px !important;
+    gap: 12px;
+  }
+
+  .dc-page-card .card-title {
+    flex: 1 1 100%;
+  }
+
+  .dc-page-card .card-toolbar {
+    margin-inline-start: auto;
+  }
+
+  .dc-page-card .card-body {
+    padding: 15px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .dc-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .dc-header {
+    gap: 8px;
+    padding-bottom: 14px;
+  }
+
+  .dc-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 20px;
+  }
+
+  .dc-title h4 {
+    font-size: 14px;
+  }
+
+  .dc-action-btn {
+    width: 33px;
+    height: 33px;
+  }
+
+  .dc-body {
+    gap: 8px;
+    padding-top: 13px;
+  }
+
+  .dc-stat {
+    padding: 11px;
+    min-height: 75px;
+  }
+
+  .dc-stat-label {
+    font-size: 11px;
+  }
+
+  .dc-stat strong {
+    font-size: 14px;
+  }
+
+  .dc-stat-total strong {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-card,
+  .dc-action-btn,
+  .dc-stat-clickable,
+  .dc-stat-chevron {
+    transition: none;
+  }
+
+  .dc-card:hover,
+  .dc-stat-clickable:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   حالت تاریک (data-bs-theme="dark" روی <html> که برنامه تنظیم می‌کند)
+   ========================================================================== */
+[data-bs-theme="dark"] .dc-card {
+  background: #1e1e2d;
+  border-color: #2b2b40;
+}
+
+[data-bs-theme="dark"] .dc-title h4 {
+  color: #f5f5f5;
+}
+
+[data-bs-theme="dark"] .dc-title span {
+  color: #92929f;
+}
+
+[data-bs-theme="dark"] .dc-header {
+  border-bottom-color: #323248;
+}
+
+[data-bs-theme="dark"] .dc-icon {
+  background: #252f45;
+}
+
+[data-bs-theme="dark"] .dc-stat {
+  background: #252538;
+}
+
+[data-bs-theme="dark"] .dc-stat-label {
+  color: #a1a5b7;
+}
+
+[data-bs-theme="dark"] .dc-stat strong {
+  color: #f5f5f5;
+}
+
+[data-bs-theme="dark"] .dc-stat strong small {
+  color: #a1a5b7;
+}
+
+[data-bs-theme="dark"] .dc-stat-total {
+  background: #202f49;
+  border-color: #2c4264;
+}
+
+[data-bs-theme="dark"] .dc-stat-total strong {
+  color: #69b4ff;
+}
+
+[data-bs-theme="dark"] .dc-edit-btn {
+  background: #252f45;
+  color: #50a5ff;
+}
+
+[data-bs-theme="dark"] .dc-delete-btn {
+  background: #402633;
+  color: #f36b89;
+}
+
+[data-bs-theme="dark"] .dc-confirm-no {
+  background: #323248;
+  color: #eee;
+}
+
+[data-bs-theme="dark"] .dc-no-consumption {
+  color: #a1a5b7;
+}
