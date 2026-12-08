@@ -5,7 +5,7 @@ import { useCards } from './useCards'
 import { useCars } from '../useCars' // فهرست ماشین‌ها برای مودال (اگر useCars.js جای دیگری است، مسیر را عوض کنید)
 import { useAuth } from '../auth/AuthContext'
 import { getCsrf } from '../auth/csrf'
-import '../assets/CardsPage.css'
+import '../assets/DataCards.css'
 
 const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
 
@@ -110,8 +110,8 @@ export default function CardsPage() {
       )}
       {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
 
-      <div className="card card-flush mb-5 mb-xl-10">
-        <div className="card-header pt-7">
+      <div className="card card-flush mb-5 mb-xl-10 dc-page-card">
+        <div className="card-header">
           <h3 className="card-title align-items-start flex-column">
             <span className="card-label fw-bold text-gray-900">مدیریت کارت سوخت ها</span>
             <span className="text-gray-500 mt-1 fw-semibold fs-6">
@@ -125,7 +125,10 @@ export default function CardsPage() {
           </div>
         </div>
 
-        <div className="card-body">
+      
+      </div>
+      {/* start cards body */}
+       <div className="card-body">
           {cards.length === 0 ? (
             <div className="text-center py-10">
               <p className="text-gray-500 mb-5">برای انتخاب کارت سوخت هنگام ثبت سوخت‌گیری، اول کارت سوختتان را اضافه کنید.</p>
@@ -136,19 +139,19 @@ export default function CardsPage() {
           ) : (
             <>
             
-              <div className="fuel-cards-grid" dir="rtl">
+              <div className="dc-grid" dir="rtl">
                 {cards.map((c) => (
-                  <div className="fuel-card-item" key={c.id}>
+                  <div className="dc-card" key={c.id}>
 
                     {/* Header */}
-                    <div className="fuel-card-header">
+                    <div className="dc-header">
 
-                      <div className="fuel-card-heading">
-                        <div className="fuel-card-icon">
+                      <div className="dc-heading">
+                        <div className="dc-icon">
                           <CreditCard size={20} />
                         </div>
 
-                        <div className="fuel-card-title">
+                        <div className="dc-title">
                           <h4>{c.name}</h4>
                           <span>
                             {c.car_name ?? 'بدون ماشین متصل'}
@@ -157,16 +160,16 @@ export default function CardsPage() {
                       </div>
 
                       {/* Actions */}
-                      <div className="fuel-card-actions">
+                      <div className="dc-actions">
 
                         {confirmId === c.id ? (
-                          <div className="fuel-card-delete-confirm">
+                          <div className="dc-delete-confirm">
 
                             <span>حذف شود؟</span>
 
                             <button
                               type="button"
-                              className="fuel-card-confirm-yes"
+                              className="dc-confirm-yes"
                               disabled={busyId === c.id}
                               onClick={() => deleteCard(c.id)}
                             >
@@ -175,7 +178,7 @@ export default function CardsPage() {
 
                             <button
                               type="button"
-                              className="fuel-card-confirm-no"
+                              className="dc-confirm-no"
                               disabled={busyId === c.id}
                               onClick={() => setConfirmId(null)}
                             >
@@ -187,7 +190,7 @@ export default function CardsPage() {
                           <>
                             <button
                               type="button"
-                              className="fuel-card-action-btn fuel-card-edit-btn"
+                              className="dc-action-btn dc-edit-btn"
                               title="ویرایش"
                               aria-label={`ویرایش ${c.name}`}
                               onClick={() => setModal({ card: c })}
@@ -197,7 +200,7 @@ export default function CardsPage() {
 
                             <button
                               type="button"
-                              className="fuel-card-action-btn fuel-card-delete-btn"
+                              className="dc-action-btn dc-delete-btn"
                               title="حذف"
                               aria-label={`حذف ${c.name}`}
                               onClick={() => {
@@ -214,10 +217,10 @@ export default function CardsPage() {
                     </div>
 
                     {/* Statistics */}
-                    <div className="fuel-card-body">
+                    <div className="dc-body">
 
-                      <div className="fuel-card-stat">
-                        <span className="fuel-card-stat-label">
+                      <div className="dc-stat">
+                        <span className="dc-stat-label">
                           تعداد سوخت‌گیری
                         </span>
 
@@ -226,8 +229,8 @@ export default function CardsPage() {
                         </strong>
                       </div>
 
-                      <div className="fuel-card-stat">
-                        <span className="fuel-card-stat-label">
+                      <div className="dc-stat">
+                        <span className="dc-stat-label">
                           مصرف کل
                         </span>
 
@@ -237,8 +240,8 @@ export default function CardsPage() {
                         </strong>
                       </div>
 
-                      <div className="fuel-card-stat fuel-card-stat-total">
-                        <span className="fuel-card-stat-label">
+                      <div className="dc-stat dc-stat-total dc-stat-full">
+                        <span className="dc-stat-label">
                           هزینه کل سوخت‌گیری
                         </span>
 
@@ -261,7 +264,6 @@ export default function CardsPage() {
             </>
           )}
         </div>
-      </div>
 
       {modal && (
         <CardModal

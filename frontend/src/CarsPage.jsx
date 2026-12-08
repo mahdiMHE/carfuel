@@ -5,7 +5,7 @@ import CarModal from './CarModal'
 import { useCars } from './useCars'
 import { useAuth } from './auth/AuthContext'
 import { getCsrf } from './auth/csrf'
-import './assets/CarsPage.css'
+import './assets/DataCards.css'
 import { useServiceSummary } from './service/useServiceSummary'
 
 const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
@@ -111,8 +111,8 @@ export default function CarsPage() {
       )}
       {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
 
-      <div className="card card-flush mb-5 mb-xl-10 cars-page-card">
-        <div className="card-header pt-7">
+      <div className="card card-flush mb-5 mb-xl-10 dc-page-card">
+        <div className="card-header">
           <h3 className="card-title align-items-start flex-column">
             <span className="card-label fw-bold text-gray-900">مدیریت ماشین‌ها</span>
             <span className="text-gray-500 mt-1 fw-semibold fs-6">
@@ -126,7 +126,9 @@ export default function CarsPage() {
           </div>
         </div>
 
-        <div className="card-body">
+       
+      </div>
+       <div className="card-body">
           {cars.length === 0 ? (
             <div className="text-center py-10">
               <p className="text-gray-500 mb-5">برای انتخاب ماشین هنگام ثبت سوخت‌گیری، اول ماشین‌هایتان را اضافه کنید.</p>
@@ -137,33 +139,33 @@ export default function CarsPage() {
           ) : (
             <>
 
-              <div className="cars-grid" dir="rtl">
+              <div className="dc-grid" dir="rtl">
                 {cars.map((c) => (
-                  <div className="car-item-card" key={c.id}>
+                  <div className="dc-card" key={c.id}>
 
                     {/* هدر کارت */}
-                    <div className="car-item-header">
+                    <div className="dc-header">
 
-                      <div className="car-item-title">
-                        <div className="car-icon">
+                      <div className="dc-heading">
+                        <div className="dc-icon">
                           <Car size={20} />
                         </div>
 
-                        <div>
+                        <div className="dc-title">
                           <h4>{c.name}</h4>
-                          <span className="car-subtitle">اطلاعات ماشین</span>
+                          <span>اطلاعات ماشین</span>
                         </div>
                       </div>
 
-                      <div className="car-item-actions">
+                      <div className="dc-actions">
 
                         {confirmId === c.id ? (
-                          <div className="car-delete-confirm">
+                          <div className="dc-delete-confirm">
                             <span>حذف شود؟</span>
 
                             <button
                               type="button"
-                              className="car-confirm-yes"
+                              className="dc-confirm-yes"
                               disabled={busyId === c.id}
                               onClick={() => deleteCar(c.id)}
                             >
@@ -172,7 +174,7 @@ export default function CarsPage() {
 
                             <button
                               type="button"
-                              className="car-confirm-no"
+                              className="dc-confirm-no"
                               disabled={busyId === c.id}
                               onClick={() => setConfirmId(null)}
                             >
@@ -183,7 +185,7 @@ export default function CarsPage() {
                           <>
                             <button
                               type="button"
-                              className="car-action-btn car-edit-btn"
+                              className="dc-action-btn dc-edit-btn"
                               title="ویرایش"
                               aria-label={`ویرایش ${c.name}`}
                               onClick={() => setModal({ car: c })}
@@ -193,7 +195,7 @@ export default function CarsPage() {
 
                             <button
                               type="button"
-                              className="car-action-btn car-delete-btn"
+                              className="dc-action-btn dc-delete-btn"
                               title="حذف"
                               aria-label={`حذف ${c.name}`}
                               onClick={() => {
@@ -210,14 +212,14 @@ export default function CarsPage() {
                     </div>
 
                     {/* اطلاعات ماشین */}
-                    <div className="car-item-body">
+                    <div className="dc-body">
 
-                      <div className="car-stat car-stat-clickable">
+                      <div className="dc-stat dc-stat-clickable">
                         <Link to={`/fuel?car=${c.id}`}
-                        className="car-stat-cover"
+                        className="dc-stat-cover"
                         aria-label={`مشاهده‌ی لیست سوخت‌گیری‌های ${c.name}`} />
-                        <ChevronLeft size={16} className="car-stat-chevron" aria-hidden="true" />
-                        <span className="car-stat-label">تعداد سوخت‌گیری</span>
+                        <ChevronLeft size={16} className="dc-stat-chevron" aria-hidden="true" />
+                        <span className="dc-stat-label">تعداد سوخت‌گیری</span>
                         <strong>{nf(c.fuel_count ?? 0)}</strong>
                         <strong>
                           {nf(c.total_litres ?? 0, 2)}
@@ -225,11 +227,11 @@ export default function CarsPage() {
                         </strong>
                       </div>
 
-                      <div className="car-stat car-stat-clickable">
-                        <Link to={`/fuel?car=${c.id}`} className="car-stat-cover"
+                      <div className="dc-stat dc-stat-clickable">
+                        <Link to={`/fuel?car=${c.id}`} className="dc-stat-cover"
                               aria-label={`مشاهده‌ی لیست سوخت‌گیری‌های ${c.name}`} />
-                        <ChevronLeft size={16} className="car-stat-chevron" aria-hidden="true" />
-                        <span className="car-stat-label">هزینه کل سوخت‌گیری</span>
+                        <ChevronLeft size={16} className="dc-stat-chevron" aria-hidden="true" />
+                        <span className="dc-stat-label">هزینه کل سوخت‌گیری</span>
                         <strong>
                           {nf(c.total_price ?? 0, 2)}
                           <small> تومان</small>
@@ -237,13 +239,13 @@ export default function CarsPage() {
                       </div>
 
 
-                      <div className="car-stat car-stat-full car-stat-clickable">
-                        <Link to={`/fuel/services?car=${c.id}`} className="car-stat-cover"
+                      <div className="dc-stat dc-stat-full dc-stat-clickable">
+                        <Link to={`/fuel/services?car=${c.id}`} className="dc-stat-cover"
                               aria-label={`مشاهده‌ی لیست سرویس‌های ${c.name}`} />
-                        <ChevronLeft size={16} className="car-stat-chevron" aria-hidden="true" />
-                        <span className="car-stat-label">تعداد سرویس</span>
+                        <ChevronLeft size={16} className="dc-stat-chevron" aria-hidden="true" />
+                        <span className="dc-stat-label">تعداد سرویس</span>
                         <strong>{nf(summary[c.id]?.service_count ?? c.service_count ?? 0)}</strong>
-                        <span className="car-stat-label">هزینه کل سرویس</span>
+                        <span className="dc-stat-label">هزینه کل سرویس</span>
                         <strong>
                           {(summary[c.id]?.titles ?? []).length
                               ? summary[c.id].titles.map((t) => (
@@ -269,7 +271,6 @@ export default function CarsPage() {
             </>
           )}
         </div>
-      </div>
 
       {modal && (
         <CarModal
