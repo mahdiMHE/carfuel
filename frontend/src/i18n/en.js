@@ -1,5 +1,44 @@
 // English dictionary. Keys must match fa.js (run: node src/i18n/check.mjs)
 export default {
+
+fuelRecords: {
+  loginRequired: 'Log in or sign up to view your fuel records.',
+  count: '{{count}} fuel records',
+  addNew: 'Add fuel record',
+  emptyForCar: 'No fuel records have been added for this car.',
+  empty: 'No fuel records yet.',
+  noCar: 'No car',
+  confirmDelete: 'Delete this record?',
+  editRecord: 'Edit fuel record dated {{date}}',
+  deleteRecord: 'Delete fuel record dated {{date}}',
+
+  flash: {
+    saved: 'Fuel record saved successfully.',
+  },
+
+  errors: {
+    notAllowed: 'You are not allowed to do this. Please log in again or reload the page.',
+    deleteFailed: 'Could not delete the record. Please try again.',
+    loadFailed: 'Could not load fuel records. Make sure the Django server is running.',
+  },
+
+  fields: {
+    fuelCard: 'Fuel card',
+    odometer: 'Odometer',
+    fuelAmount: 'Fuel amount',
+    pricePerLiter: 'Price per liter',
+    totalCost: 'Total cost',
+    consumption: 'Fuel consumption',
+  },
+
+  
+  zones: {
+    green: 'Low',
+    yellow: 'Moderate',
+    red: 'High',
+  },
+},
+
   common: {
     appName: 'CarFuel',
     currency: 'Toman',
@@ -19,6 +58,10 @@ export default {
     serverUnreachable: 'Could not reach the server.',
     saveFailed: 'Could not save. Please try again.',
     notAllowed: 'You are not allowed to do this. Please log in again.',
+  },
+  units: {
+    kilometer: 'km',
+    liter: 'L',
   },
   nav: {
     fuelHeading: 'Fuel',
@@ -127,4 +170,48 @@ export default {
     passwordNumeric: 'Password cannot be only numbers.',
     passwordSimilar: 'Password is too similar to the username.',
   },
+
+fuelForm: {
+  form: {
+    title: 'Add Fuel Record',
+    subtitle: 'Enter your fuel purchase details',
+  },
+
+  loginRequired: 'Log in to select a vehicle.',
+
+  fields: {
+    vehicle: 'Vehicle',
+    fuelCard: 'Fuel Card (Optional)',
+    odometer: 'Current Odometer',
+    date: 'Refueling Date',
+    liters: 'Fuel Amount (Liters)',
+    pricePerLiter: 'Price Per Liter',
+    totalPrice: 'Total Fuel Cost',
+  },
+
+  hints: {
+    noCar: 'You have not added any vehicles.',
+    addCar: 'Add a vehicle',
+    emptyCar: 'Select a vehicle',
+    loginForCard: 'Please log in first to select a fuel card.',
+    noCards: 'You have not added any fuel cards.',
+    addCard: 'Add a fuel card',
+    noCarCards: 'No fuel cards are registered for this vehicle. You can use a card assigned to another vehicle.',
+    noCard: 'No fuel card',
+    ownCards: 'Cards for this vehicle',
+    otherCards: 'Cards for other vehicles',
+    selectPrice: 'Select a price',
+  },
+
+  placeholders: {
+    odometer: 'e.g. 85,400',
+    liters: 'e.g. 40.5',
+    totalPrice: 'e.g. 120,000',
+  },
+
+  errors: {
+    saveFailed: 'Could not save the fuel record. Please check your entries and try again.',
+  },
+},
+
 }

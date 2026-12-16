@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useI18n } from './i18n/useI18n'
 import { Link, useNavigate } from 'react-router-dom'
 import './assets/FuelForm.css'
 import DatePickerImport, { DateObject } from 'react-multi-date-picker'
@@ -61,6 +62,10 @@ function Field({ id, label, icon, error, hint, select, children }) {
 }
 
 export default function FuelForm() {
+  const { t, nf, lang  } = useI18n()
+  const isPersian = lang?.toLowerCase().startsWith('fa')
+  const calendar = isPersian ? persian : gregorian
+  const calendarLocale = isPersian ? persian_fa : gregorian_en
   const navigate = useNavigate()
   const { user, requireAuth, refreshUser } = useAuth()
   const { cars, status: carsStatus } = useCars()
@@ -155,50 +160,50 @@ export default function FuelForm() {
   return (
     <main className="form-card">
       <div className="brand-mark"><Fuel size={22} /></div>
-      <h1>ثبت سوخت‌گیری</h1>
+      <h1>{t('fuelForm.form.title')}</h1>
       <p className="sub">
-        اطلاعات آخرین سوخت‌گیری را وارد کنید
+       {t('fuelForm.form.subtitle')}
         {user && <> · <bdi dir="ltr">@{user.username}</bdi></>}
       </p>
 
       <form onSubmit={onSubmit}>
-        <Field id="car" label="ماشین (اختیاری)" icon={<CarIcon size={18} />} error={err('car')} select
+        <Field id="car" label={t('fuelForm.fields.vehicle')} icon={<CarIcon size={18} />} error={err('car')} select
                hint={
                  !user
-                   ? 'برای انتخاب ماشین ابتدا وارد شوید.'
+                   ? t('fuelForm.loginRequired')
                    : carsStatus === 'ready' && cars.length === 0
-                     ? <>ماشینی ثبت نکرده‌اید. <Link to="/fuel/cars">افزودن ماشین</Link></>
+                     ? <>{ t('fuelForm.hints.noCar')}  <Link to="/fuel/cars">{ t('fuelForm.hints.addCar') }</Link></>
                      : null
                }>
           <select id="car" className="form-select" value={form.car}
                   disabled={!user || carsStatus === 'loading'}
                   onChange={(e) => setForm((f) => applyCarChange(f, e.target.value, cards))}>
-            <option value="">بدون ماشین</option>
+            <option value="">{ t('fuelForm.hints.emptyCar') }</option>
             {cars.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </Field>
 
-        <Field id="card" label="کارت سوخت (اختیاری)" icon={<CardIcon size={18} />} error={err('card')} select
+        <Field id="card" label={t('fuelForm.fields.fuelCard')}  icon={<CardIcon size={18} />} error={err('card')} select
                hint={
                  !user
-                   ? 'برای انتخاب کارت سوخت ابتدا وارد شوید.'
+                   ? t('fuelForm.hints.loginForCard')
                    : cardsStatus === 'ready' && cards.length === 0
-                     ? <>کارت سوختی ثبت نکرده‌اید. <Link to={CARDS_PATH}>افزودن کارت سوخت</Link></>
+                     ? <>t('fuelForm.hints.noCards') <Link to={CARDS_PATH}>t('fuelForm.hints.addCard')</Link></>
                      : form.car && ownCards.length === 0 && cards.length > 0
-                       ? 'برای این ماشین کارت سوختی ثبت نشده؛ می‌توانید از کارت ماشین‌های دیگر استفاده کنید.'
+                       ? t('fuelForm.hints.noCarCards')
                        : null
                }>
           <select id="card" className="form-select" value={form.card}
                   disabled={!user || cardsStatus === 'loading'}
                   onChange={(e) => setForm((f) => applyCardChange(f, e.target.value))}>
-            <option value="">بدون کارت سوخت</option>
+            <option value="">{t('fuelForm.hints.noCard')}</option>
             {ownCards.length > 0 ? (
               <>
-                <optgroup label="کارت این ماشین">
+                <optgroup label={t('fuelForm.hints.ownCards')}>
                   {ownCards.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </optgroup>
                 {otherCards.length > 0 && (
-                  <optgroup label="کارت ماشین‌های دیگر">
+                  <optgroup label={t('fuelForm.hints.otherCards')}>
                     {otherCards.map((c) => <option key={c.id} value={c.id}>{cardLabel(c, true)}</option>)}
                   </optgroup>
                 )}
@@ -209,20 +214,20 @@ export default function FuelForm() {
           </select>
         </Field>
 
-        <Field id="odo" label="کیلومتر فعلی" icon={<Gauge size={18} />} error={err('odo')}>
+        <Field id="odo" label={t('fuelForm.fields.odometer')} icon={<Gauge size={18} />} error={err('odo')}>
           <input id="odo" className="form-control js-money" type="text"
                  inputMode="numeric" autoComplete="off" required
-                 placeholder="مثلاً 85,400"
+                 placeholder={t('fuelForm.placeholders.odometer')}
                  value={form.odo} onChange={onMoney('odo')} />
         </Field>
 
-        <Field id="fuel_date" label="تاریخ سوخت‌گیری" icon={<CalendarDays size={18} />} error={err('fuel_date')}>
+        <Field id="fuel_date" label={t('fuelForm.fields.date')} icon={<CalendarDays size={18} />} error={err('fuel_date')}>
           <DatePicker
             id="fuel_date"
             value={form.fuel_date}
             onChange={(d) => setForm((f) => ({ ...f, fuel_date: d }))}
-            calendar={persian}
-            locale={persian_fa}
+            calendar={calendar}
+            locale={calendarLocale}
             format="YYYY/MM/DD"
             editable={false}
             calendarPosition="bottom-right"
@@ -231,34 +236,34 @@ export default function FuelForm() {
           />
         </Field>
 
-        <Field id="litre" label="لیتر" icon={<Droplet size={18} />} error={err('litre')}>
+        <Field id="litre" label={t('fuelForm.fields.liters')} icon={<Droplet size={18} />} error={err('litre')}>
           <input id="litre" className="form-control" type="number"
                  step="any" min="0.01" inputMode="decimal" required
-                 placeholder="مثلاً 40.5"
+                 placeholder={t('fuelForm.placeholders.liters')}
                  value={form.litre} onChange={onlitre} />
         </Field>
 
-        <Field id="price_per_litre" label="قیمت به ازای هر لیتر" icon={<Tag size={18} />}
+        <Field id="price_per_litre" label={t('fuelForm.fields.pricePerLiter')} icon={<Tag size={18} />}
                error={err('price_per_litre')} select>
           <select id="price_per_litre" className="form-select" required
                   value={form.price_per_litre} onChange={onPrice}>
-            <option value="" disabled>انتخاب کنید</option>
+            <option value="" disabled>{t('fuelForm.hints.selectPrice')}</option>
             {PRICES.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
         </Field>
 
-        <Field id="price" label="قیمت کل سوخت‌گیری" icon={<Banknote size={18} />} error={err('price')}>
+        <Field id="price" label={t('fuelForm.fields.totalPrice')} icon={<Banknote size={18} />} error={err('price')}>
           <input id="price" className="form-control js-money" type="text"
                  inputMode="numeric" autoComplete="off" required
-                 placeholder="مثلاً 120,000"
+                 placeholder={t('fuelForm.placeholders.totalPrice')}
                  value={form.price} onChange={onMoney('price')} />
         </Field>
 
         <button type="submit" className="btn btn-save w-100 mt-2" disabled={status === 'saving'}>
-          {status === 'saving' ? 'در حال ذخیره…' : 'ذخیره'}
+          {status === 'saving' ? t('common.saving') :  t('common.save')}
         </button>
 
-        {status === 'error' && <div className="text-danger small mt-3 text-center">ذخیره انجام نشد. ورودی‌ها را بررسی کنید.</div>}
+        {status === 'error' && <div className="text-danger small mt-3 text-center"> {t('fuelForm.errors.saveFailed')}</div>}
       </form>
     </main>
   )

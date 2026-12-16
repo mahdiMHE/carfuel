@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useI18n } from './i18n/useI18n'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Pencil, Trash2, Fuel } from 'lucide-react'
 import { zoneOf } from './Gauge'
@@ -12,23 +13,11 @@ import './assets/DataCards.css'
 
 import CarFilter from './CarFilter.jsx'
 import { useCarFilter } from './carFilter'
-const CURRENCY = 'تومان'
 const API_URL = '/api/fuel/' // لیست (GET) و ثبت (POST)؛ ویرایش و حذف: /api/fuel/<id>/
 const BADGE = { green: 'badge-light-success', yellow: 'badge-light-warning', red: 'badge-light-danger' }
 
-const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
-
-// تاریخ میلادی YYYY-MM-DD -> شمسی
-const fmtDate = (s) => {
-  if (!s) return '—'
-  return new Date(`${s}T00:00:00`).toLocaleDateString('fa-IR-u-ca-persian', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
-}
-
 export default function FuelRecords() {
+  const { t, nf, fmtDate } = useI18n()
   const { user, ready, requireAuth, refreshUser } = useAuth()
   const { cars } = useCars() // برای انتخاب ماشین در مودال ویرایش
   const { cards } = useCards() // برای انتخاب کارت سوخت در مودال ویرایش
@@ -44,7 +33,7 @@ export default function FuelRecords() {
   const location = useLocation()
   const navigate = useNavigate()
   const [flash, setFlash] = useState(() =>
-    location.state?.saved ? 'سوخت‌گیری با موفقیت ذخیره شد.' : ''
+    location.state?.saved ? 'fuelRecords.flash.saved' : ''
   )
 
   // state را از تاریخچه پاک می‌کنیم تا با رفرش یا دکمه‌ی برگشت، پیام دوباره نمایش داده نشود
@@ -101,7 +90,7 @@ export default function FuelRecords() {
   }
 
   const handleUnauthorized = async () => {
-    setActionError('اجازه‌ی انجام این کار نیست؛ دوباره وارد شوید یا صفحه را بارگذاری کنید.')
+    setActionError('fuelRecords.errors.notAllowed')
     await refreshUser()
   }
 
@@ -122,7 +111,7 @@ export default function FuelRecords() {
       if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`)
       setEntries((prev) => prev.filter((e) => e.id !== id))
     } catch {
-      setActionError('حذف انجام نشد. دوباره تلاش کنید.')
+      setActionError('fuelRecords.errors.deleteFailed')
     } finally {
       setBusyId(null)
       setConfirmId(null)
@@ -155,7 +144,7 @@ export default function FuelRecords() {
   if (!ready || state === 'loading') {
     return (
       <div className="card card-flush mb-5 mb-xl-10">
-        <div className="card-body text-center text-gray-500 py-15">در حال بارگذاری…</div>
+        <div className="card-body text-center text-gray-500 py-15">{t('common.loading')}</div>
       </div>
     )
   }
@@ -164,9 +153,9 @@ export default function FuelRecords() {
     return (
       <div className="card card-flush mb-5 mb-xl-10 ">
         <div className="card-body text-center py-15">
-          <p className="text-gray-600 fs-5 mb-5">برای مشاهده‌ی اطلاعات باید وارد شوید یا ثبت‌نام کنید.</p>
+          <p className="text-gray-600 fs-5 mb-5">{t('fuelRecords.loginRequired')}</p>
           <button type="button" className="btn btn-primary" onClick={() => requireAuth()}>
-            ورود / ثبت‌نام
+            {t('common.loginOrRegister')}
           </button>
         </div>
       </div>
@@ -178,9 +167,9 @@ export default function FuelRecords() {
       <div className="card card-flush mb-5 mb-xl-10">
         <div className="card-body text-center py-15">
           <p className="text-gray-600 fs-5 mb-5">
-            دریافت اطلاعات از سرور انجام نشد. مطمئن شوید سرور جنگو اجرا است.
+            {t('fuelRecords.errors.loadFailed')}
           </p>
-          <button type="button" className="btn btn-primary" onClick={reload}>تلاش دوباره</button>
+          <button type="button" className="btn btn-primary" onClick={reload}>{t('common.retry')}</button>
         </div>
       </div>
     )
@@ -191,29 +180,29 @@ export default function FuelRecords() {
       {/* پیام موفقیت: بالای بخش سوابق */}
       {flash && (
         <div className="alert alert-success d-flex align-items-center p-4 mb-5" role="status">
-          <span className="flex-grow-1 fw-semibold">{flash}</span>
-          <button type="button" className="btn-close" aria-label="بستن پیام" onClick={() => setFlash('')} />
+          <span className="flex-grow-1 fw-semibold">{t(flash)}</span>
+          <button type="button" className="btn-close" aria-label={t('common.closeMessage')} onClick={() => setFlash('')} />
         </div>
       )}
-      {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
+      {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{t(actionError)}</div>}
 
       <div className="card card-flush mb-5 mb-xl-10">
         <div className="card-header">
           <h3 className="card-title align-items-start flex-column">
-            <span className="card-label fw-bold text-gray-900">سوابق سوخت‌گیری</span>
+            <span className="card-label fw-bold text-gray-900">{t('nav.fuelRecords')}</span>
             <span className="text-gray-500 mt-1 fw-semibold fs-6">
-              مجموع {nf(shownRows.length)} سوخت‌گیری ثبت شده است
+              {t('fuelRecords.count', { count: nf(shownRows.length) })}
             </span>
           </h3>
           <div className="card-toolbar d-flex flex-wrap align-items-center gap-3">
             <CarFilter carId={carId} onChange={setCarId} />
-            <Link to="/fuel/new" className="btn btn-sm btn-primary">ثبت سوخت‌گیری جدید</Link>
+            <Link to="/fuel/new" className="btn btn-sm btn-primary">{t('fuelRecords.addNew')}</Link>
           </div>
         </div>
       </div>
       {shownRows.length === 0 ? (
           <p className="text-center text-gray-500 py-10 mb-0">
-            {carId ? 'برای این ماشین سوخت‌گیری ثبت نشده است.' : 'هنوز سوخت‌گیری ثبت نشده است.'}
+            {t(carId ? 'fuelRecords.emptyForCar' : 'fuelRecords.empty')}
           </p>
         ) : (
           <>
@@ -235,7 +224,7 @@ export default function FuelRecords() {
                         </div>
 
                         <div className="dc-title">
-                          <h4>{r.car_name ?? 'بدون ماشین'}</h4>
+                          <h4>{r.car_name ?? t('fuelRecords.noCar')}</h4>
                           <span>{fmtDate(r.fuel_date)}</span>
                         </div>
                       </div>
@@ -245,7 +234,7 @@ export default function FuelRecords() {
 
                         {confirmId === r.id ? (
                           <div className="dc-delete-confirm">
-                            <span>حذف شود؟</span>
+                            <span>{t('fuelRecords.confirmDelete')}</span>
 
                             <button
                               type="button"
@@ -253,7 +242,7 @@ export default function FuelRecords() {
                               disabled={busyId === r.id}
                               onClick={() => deleteEntry(r.id)}
                             >
-                              {busyId === r.id ? '...' : 'بله'}
+                              {busyId === r.id ? '...' : t('common.yes')}
                             </button>
 
                             <button
@@ -262,7 +251,7 @@ export default function FuelRecords() {
                               disabled={busyId === r.id}
                               onClick={() => setConfirmId(null)}
                             >
-                              خیر
+                              {t('common.no')}
                             </button>
                           </div>
                         ) : (
@@ -270,8 +259,8 @@ export default function FuelRecords() {
                             <button
                               type="button"
                               className="dc-action-btn dc-edit-btn"
-                              title="ویرایش"
-                              aria-label={`ویرایش سوخت‌گیری ${fmtDate(r.fuel_date)}`}
+                              title={t('common.edit')}
+                              aria-label={t('fuelRecords.editRecord', { date: fmtDate(r.fuel_date) })}
                               onClick={() => setEditing(r)}
                             >
                               <Pencil size={17} />
@@ -280,8 +269,8 @@ export default function FuelRecords() {
                             <button
                               type="button"
                               className="dc-action-btn dc-delete-btn"
-                              title="حذف"
-                              aria-label={`حذف سوخت‌گیری ${fmtDate(r.fuel_date)}`}
+                              title={t('common.delete')}
+                              aria-label={t('fuelRecords.deleteRecord', { date: fmtDate(r.fuel_date) })}
                               onClick={() => {
                                 setActionError('')
                                 setConfirmId(r.id)
@@ -299,53 +288,53 @@ export default function FuelRecords() {
                     <div className="dc-body">
 
                       <div className="dc-stat">
-                        <span className="dc-stat-label">کارت سوخت</span>
+                        <span className="dc-stat-label">{t('fuelRecords.fields.fuelCard')}</span>
                         <strong>{r.card_name ?? '—'}</strong>
                       </div>
 
                       <div className="dc-stat">
-                        <span className="dc-stat-label">کیلومتر خودرو</span>
+                        <span className="dc-stat-label">{t('fuelRecords.fields.odometer')}</span>
                         <strong>
                           {r.odo == null ? '—' : nf(r.odo)}
-                          {r.odo != null && <small> کیلومتر</small>}
+                          {r.odo != null && <small> {t('units.kilometer')}</small>}
                         </strong>
                       </div>
 
                       <div className="dc-stat">
-                        <span className="dc-stat-label">مقدار سوخت</span>
+                        <span className="dc-stat-label">{t('fuelRecords.fields.fuelAmount')}</span>
                         <strong>
                           {r.litre == null ? '—' : nf(r.litre, 2)}
-                          {r.litre != null && <small> لیتر</small>}
+                          {r.litre != null && <small> {t('units.liter')}</small>}
                         </strong>
                       </div>
 
                       <div className="dc-stat">
-                        <span className="dc-stat-label">قیمت هر لیتر</span>
+                        <span className="dc-stat-label">{t('fuelRecords.fields.pricePerLiter')}</span>
                         <strong>
                           {r.price_per_litre == null
                             ? '—'
                             : nf(r.price_per_litre)}
-                          {r.price_per_litre != null && <small> تومان</small>}
+                          {r.price_per_litre != null && <small> {t('common.currency')}</small>}
                         </strong>
                       </div>
 
                       {/* مبلغ کل */}
                       <div className="dc-stat dc-stat-total">
-                        <span className="dc-stat-label">مبلغ کل سوخت‌گیری</span>
+                        <span className="dc-stat-label">{t('fuelRecords.fields.totalCost')}</span>
                         <strong>
                           {r.price == null ? '—' : nf(r.price)}
-                          {r.price != null && <small> تومان</small>}
+                          {r.price != null && <small> {t('common.currency')}</small>}
                         </strong>
                       </div>
 
                       {/* میزان مصرف */}
                       <div className="dc-stat">
-                        <span className="dc-stat-label">مصرف سوخت</span>
+                        <span className="dc-stat-label">{t('fuelRecords.fields.consumption')}</span>
 
                         <div className="dc-consumption-value">
                           {zone ? (
                             <span className={`badge py-3 px-4 fs-7 ${BADGE[zone.key]}`}>
-                              {nf(c, 1)} · {zone.label}
+                              {nf(c, 1)} · {t(`fuelRecords.zones.${zone.key}`)}
                             </span>
                           ) : (
                             <span className="dc-no-consumption">—</span>
