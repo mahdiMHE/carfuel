@@ -1,37 +1,46 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Car, CardSim, Gauge, List, LogIn, Menu as MenuIcon, Plus } from 'lucide-react'
+import { Car, CardSim, Gauge, List, LogIn, Plus } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { useI18n } from '../i18n/useI18n'
+import LanguageSwitch from '../i18n/LanguageSwitch'
 import { useMediaQuery, useMetronicBody, useStylesheet, useThemeMode } from './metronicHooks'
 import UserDropdown from './UserDropdown'
+import Logo from './Logo'
 import './layout.css'
 import './dark.css'
 import { serviceMenu } from '../service/menu'
 import MobileNav from './MobileNav.jsx'
 import './mobile-nav.css'
 
-// فایل‌های قالب از استاتیک جنگو (همان فایل‌هایی که در قالب HTML استفاده می‌کردید)
-const THEME_CSS = '/static/metronic8/demo55/style.bundle.rtl.css'
+// فایل‌های قالب از استاتیک جنگو. فارسی (راست‌به‌چپ) و انگلیسی (چپ‌به‌راست) دو فایل جدا دارند؛
+// فایل چپ‌به‌راست (style.bundle.css) را کنار فایل rtl در همین پوشه بگذارید.
+const THEME_CSS = {
+  rtl: '/static/metronic8/demo55/style.bundle.rtl.css',
+  ltr: '/static/metronic8/demo55/style.bundle.css',
+}
 const LOGO_LIGHT = '/static/metronic8/demo55/logo.png'
 const LOGO_DARK = '/static/metronic8/demo55/logo_dark.png'
 
-// منوی سمت راست — برای افزودن صفحه‌ی جدید فقط یک مورد به این لیست اضافه کنید
+// منوی سایدبار — برای افزودن صفحه‌ی جدید فقط یک مورد به این لیست اضافه کنید.
+// متن‌ها کلید دیکشنری‌اند (headingKey / labelKey) و هنگام رندر با t() ترجمه می‌شوند.
 const MENU = [
-  { heading: 'سوخت' },
-  { to: '/fuel', end: true, label: 'سوابق سوخت‌گیری', Icon: List },
-  { to: '/fuel/new', label: 'ثبت سوخت‌گیری', Icon: Plus },
-  { to: '/fuel/cars', label: 'مدیریت ماشین‌ها', Icon: Car },
-  { to: '/fuel/cards', label: 'مدیریت کارت ها', Icon: CardSim },
-  { to: '/fuel/dashboard', label: 'آمار و مصرف', Icon: Gauge },
+  { headingKey: 'nav.fuelHeading' },
+  { to: '/fuel', end: true, labelKey: 'nav.fuelRecords', Icon: List },
+  { to: '/fuel/new', labelKey: 'nav.newFuel', Icon: Plus },
+  { to: '/fuel/cars', labelKey: 'nav.cars', Icon: Car },
+  { to: '/fuel/cards', labelKey: 'nav.cards', Icon: CardSim },
+  { to: '/fuel/dashboard', labelKey: 'nav.stats', Icon: Gauge },
   ...serviceMenu,
 ]
 
 export default function MetronicLayout() {
   const { user, ready, requireAuth, logout } = useAuth()
-  const { loaded, failed } = useStylesheet(THEME_CSS)
+  const { t, dir } = useI18n()
+  const themeCss = THEME_CSS[dir]
+  const { loaded, failed } = useStylesheet(themeCss)
   useMetronicBody()
   const [themeMode, setThemeMode] = useThemeMode()
-  const currentLogo = themeMode === 'dark' ? LOGO_DARK : LOGO_LIGHT
 
   const isMobile = useMediaQuery('(max-width: 991.98px)') // زیر نقطه‌ی lg منو کشویی می‌شود
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -64,35 +73,38 @@ export default function MetronicLayout() {
             className="app-container container-fluid d-flex align-items-stretch flex-stack mt-lg-8"
             id="kt_app_header_container"
           >
-            {/* دکمه‌ی منو در موبایل */}
+            {/* لوگو (فقط موبایل؛ در دسکتاپ لوگو بالای سایدبار است) */}
             <div className="d-flex align-items-center d-block d-lg-none ms-n3">
-              
               <Link to="/fuel">
-                <img alt="Logo" src={currentLogo} className="h-50px" />
+                <Logo srcLight={LOGO_LIGHT} srcDark={LOGO_DARK} className="h-50px" />
               </Link>
             </div>
-            <div className="app-navbar-item ms-1 ms-md-3 d-lg-none">
-              <Link to="/fuel/dashboard" className="btn btn-icon btn-sm btn-light"
-                    aria-label="آمار و مصرف" title="آمار و مصرف">
-                <Gauge size={18} />
-              </Link>
+
+            {/* کلید زبان (فارسی ⇄ English) + آمار و مصرف در موبایل؛ ms-auto: به انتهای هدر می‌چسبد */}
+            <div className="d-flex align-items-center gap-3 ms-auto">
+              <div className="app-navbar-item d-lg-none">
+                <Link to="/fuel/dashboard" className="btn btn-icon btn-sm btn-light"
+                      aria-label={t('nav.stats')} title={t('nav.stats')}>
+                  <Gauge size={18} />
+                </Link>
+              </div>
+              <LanguageSwitch />
             </div>
-            
           </div>
         </div>
 
         {/* ---------- Wrapper ---------- */}
         <div className="app-wrapper flex-column flex-row-fluid" id="kt_app_wrapper">
           {/* پس‌زمینه‌ی تیره‌ی منوی کشویی در موبایل */}
-{isMobile && drawerOpen && (
-  <div
-    className="drawer-overlay"
-    onClick={() => setDrawerOpen(false)}
-    aria-hidden="true"
-  />
-)}
+          {isMobile && drawerOpen && (
+            <div
+              className="drawer-overlay"
+              onClick={() => setDrawerOpen(false)}
+              aria-hidden="true"
+            />
+          )}
 
-          {/* ---------- Sidebar (سمت راست) ---------- */}
+          {/* ---------- Sidebar ---------- */}
           <div
             id="kt_app_sidebar"
             className={sidebarClass}
@@ -103,7 +115,7 @@ export default function MetronicLayout() {
               id="kt_app_sidebar_logo"
             >
               <Link to="/fuel">
-                <img alt="Logo" src={currentLogo} className="h-100px" />
+                <Logo srcLight={LOGO_LIGHT} srcDark={LOGO_DARK} className="h-100px" />
               </Link>
             </div>
 
@@ -114,14 +126,20 @@ export default function MetronicLayout() {
                   id="kt_app_sidebar_menu"
                   data-kt-menu="true"
                 >
-                  {MENU.map((item) =>
-                    item.heading ? (
-                      <div className="menu-item pt-5" key={`heading-${item.heading}`}>
-                        <div className="menu-content">
-                          <span className="menu-heading fw-bold text-uppercase fs-7">{item.heading}</span>
+                  {MENU.map((item) => {
+                    // هم کلیدهای دیکشنری (headingKey / labelKey) و هم متن ساده (heading / label) پذیرفته می‌شود
+                    if (item.headingKey || item.heading) {
+                      const heading = item.headingKey ? t(item.headingKey) : item.heading
+                      return (
+                        <div className="menu-item pt-5" key={`heading-${heading}`}>
+                          <div className="menu-content">
+                            <span className="menu-heading fw-bold text-uppercase fs-7">{heading}</span>
+                          </div>
                         </div>
-                      </div>
-                    ) : (
+                      )
+                    }
+                    const label = item.labelKey ? t(item.labelKey) : item.label
+                    return (
                       <div className="menu-item" key={item.to}>
                         <NavLink
                           to={item.to}
@@ -131,11 +149,11 @@ export default function MetronicLayout() {
                           <span className="menu-icon">
                             <item.Icon size={20} />
                           </span>
-                          <span className="menu-title">{item.label}</span>
+                          <span className="menu-title">{label}</span>
                         </NavLink>
                       </div>
                     )
-                  )}
+                  })}
                 </div>
               </div>
             </div>
@@ -148,7 +166,7 @@ export default function MetronicLayout() {
               {ready && !user && (
                 <button type="button" className="btn btn-sm btn-light-primary w-100" onClick={() => requireAuth()}>
                   <LogIn size={16} className="me-2" />
-                  ورود / ثبت‌نام
+                  {t('common.loginOrRegister')}
                 </button>
               )}
             </div>
@@ -161,9 +179,8 @@ export default function MetronicLayout() {
                 <div id="kt_app_content_container" className="app-container container-fluid">
                   {failed && (
                     <div className="alert alert-danger p-4 mb-5" role="alert">
-                      فایل استایل قالب پیدا نشد: <bdi dir="ltr">{THEME_CSS}</bdi>. مطمئن شوید{' '}
-                      <bdi dir="ltr">collectstatic</bdi> اجرا شده و (در حالت توسعه) پروکسی{' '}
-                      <bdi dir="ltr">/static</bdi> در Vite تنظیم است.
+                      {t('layout.themeCssMissing', { path: themeCss })}
+                      {dir === 'ltr' && <> {t('layout.ltrHint')}</>}
                     </div>
                   )}
                   <Outlet context={{ themeMode, setThemeMode }} />
@@ -176,7 +193,7 @@ export default function MetronicLayout() {
               <div className="app-container container-fluid d-flex flex-column flex-md-row flex-center flex-md-stack py-3">
                 <div className="text-gray-900 order-2 order-md-1">
                   <span className="text-muted fw-semibold me-1">{new Date().getFullYear()}©</span>
-                  <span className="text-gray-800">کارفیول - مدیریت ماشین، استفاده آزاد</span>
+                  <span className="text-gray-800">{t('footer.text')}</span>
                 </div>
               </div>
             </div>

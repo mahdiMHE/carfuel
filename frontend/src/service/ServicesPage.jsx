@@ -279,7 +279,7 @@ export default function ServicesPage() {
           ) : (
             <>
             
-                <div className="service-cards-grid" dir="rtl">
+                <div className="service-cards-grid" >
 
                   {shownServices.map((s) => {
                     const filters = [

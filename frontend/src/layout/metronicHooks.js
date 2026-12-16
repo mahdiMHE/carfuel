@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // ویژگی‌هایی که CSS قالب Metronic روی <body> انتظار دارد (همان‌هایی که در قالب جنگو بود)
 const BODY_ATTRS = {
@@ -13,22 +13,49 @@ const BODY_ATTRS = {
 }
 
 /**
- * فایل CSS قالب را فقط تا وقتی صفحه‌ی قالب باز است در <head> می‌گذارد؛
- * با رفتن به صفحه‌ای که قالب ندارد برداشته می‌شود.
- * loaded: لود شد (یا خطا داد)، failed: فایل پیدا نشد
+ * فایل CSS قالب را فقط تا وقتی صفحه‌ی قالب باز است در <head> می‌گذارد؛ با رفتن به صفحه‌ای که قالب ندارد برداشته می‌شود.
+ * با عوض شدن href (مثلاً تغییر زبان از فارسی به انگلیسی)، نسخه‌ی جدید کنار قبلی بارگذاری می‌شود و قبلی
+ * بعد از آماده شدن برداشته می‌شود؛ پس صفحه نمی‌پرد و state صفحه از بین نمی‌رود.
+ * loaded: لود شد (یا خطا داد)، failed: آخرین فایل پیدا نشد (فایل قبلی اگر بود، می‌ماند)
  */
 export function useStylesheet(href) {
   const [state, setState] = useState({ loaded: false, failed: false })
+  const activeRef = useRef(null) // لینکی که الان اعمال شده
+  const pendingRef = useRef(null) // لینکی که در حال بارگذاری است
 
   useEffect(() => {
+    pendingRef.current?.remove()
     const link = document.createElement('link')
     link.rel = 'stylesheet'
     link.href = href
-    link.onload = () => setState({ loaded: true, failed: false })
-    link.onerror = () => setState({ loaded: true, failed: true })
+    pendingRef.current = link
+
+    link.onload = () => {
+      if (pendingRef.current !== link) return
+      activeRef.current?.remove()
+      activeRef.current = link
+      pendingRef.current = null
+      setState({ loaded: true, failed: false })
+    }
+    link.onerror = () => {
+      if (pendingRef.current !== link) return
+      link.remove()
+      pendingRef.current = null
+      setState({ loaded: true, failed: true })
+    }
     document.head.appendChild(link)
-    return () => link.remove()
   }, [href])
+
+  // با خروج از صفحه‌های قالب هر دو برداشته می‌شوند
+  useEffect(
+    () => () => {
+      pendingRef.current?.remove()
+      activeRef.current?.remove()
+      pendingRef.current = null
+      activeRef.current = null
+    },
+    []
+  )
 
   return state
 }

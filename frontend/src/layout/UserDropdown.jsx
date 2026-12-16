@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { useI18n } from '../i18n/useI18n'
 import { placeMenu } from './placeMenu'
 
 const MODES = [
-  { key: 'light', label: 'روشن', Icon: Sun },
-  { key: 'dark', label: 'تاریک', Icon: Moon },
-  { key: 'system', label: 'سیستم', Icon: Monitor },
+  { key: 'light', labelKey: 'theme.light', Icon: Sun },
+  { key: 'dark', labelKey: 'theme.dark', Icon: Moon },
+  { key: 'system', labelKey: 'theme.system', Icon: Monitor },
 ]
 
 /**
@@ -16,6 +17,7 @@ const MODES = [
  * روشن/تاریک و خروج است.
  */
 export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
+  const { t, dir } = useI18n()
   const [open, setOpen] = useState(false)
   const [pos, setPos] = useState(null)
   const triggerRef = useRef(null)
@@ -25,10 +27,10 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
   const show = useCallback(() => {
     clearTimeout(closeTimer.current)
     if (triggerRef.current) {
-      setPos(placeMenu(triggerRef.current.getBoundingClientRect(), window.innerWidth))
+      setPos(placeMenu(triggerRef.current.getBoundingClientRect(), window.innerWidth, { dir }))
     }
     setOpen(true)
-  }, [])
+  }, [dir])
 
   // با تأخیر کوتاه می‌بندیم تا ماوس بتواند از دکمه به منو برود
   const hideSoon = useCallback(() => {
@@ -90,7 +92,7 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
             </>
           ) : (
             <>
-              <span className="text-gray-500 fs-8 fw-semibold">سلام</span>
+              <span className="text-gray-500 fs-8 fw-semibold">{t('user.greeting')}</span>
               <span className="text-gray-800 fs-7 fw-bold text-truncate mw-100" dir="ltr">@{user.username}</span>
             </>
           )}
@@ -106,10 +108,10 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
             style={{
               position: 'fixed',
               bottom: pos.bottom,
-              right: pos.right,
+              ...(pos.left !== undefined ? { left: pos.left } : { right: pos.right }),
               maxHeight: pos.maxHeight,
               overflowY: 'auto',
-              zIndex: 1300, // بالاتر از منوی کشویی موبایل (۱۱۰)
+              zIndex: 120, // بالاتر از منوی کشویی موبایل (۱۱۰)
               borderRadius: '0.475rem',
               background: 'var(--bs-menu-dropdown-bg-color, #fff)',
               boxShadow: 'var(--bs-menu-dropdown-box-shadow, 0 0 50px 0 rgba(82, 63, 105, .15))',
@@ -137,7 +139,7 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
                   ) : (
                     <span className="fw-bold fs-5 text-gray-900 text-truncate" dir="ltr">@{user.username}</span>
                   )}
-                  <span className="fw-semibold text-primary fs-8 mt-1">مشاهده و ویرایش پروفایل</span>
+                  <span className="fw-semibold text-primary fs-8 mt-1">{t('user.viewProfile')}</span>
                 </span>
               </Link>
             </div>
@@ -147,10 +149,10 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
             {/* حالت نمایش */}
             <div className="menu-item px-5">
               <div className="menu-content px-3 py-1">
-                <span className="text-gray-500 fs-8 fw-bold text-uppercase">حالت نمایش</span>
+                <span className="text-gray-500 fs-8 fw-bold text-uppercase">{t('user.displayMode')}</span>
               </div>
             </div>
-            {MODES.map(({ key, label, Icon }) => (
+            {MODES.map(({ key, labelKey, Icon }) => (
               <div className="menu-item px-3 my-0" key={key}>
                 <button
                   type="button"
@@ -160,7 +162,7 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
                   onClick={() => onModeChange(key)}
                 >
                   <span className="menu-icon"><Icon size={18} /></span>
-                  <span className="menu-title">{label}</span>
+                  <span className="menu-title">{t(labelKey)}</span>
                 </button>
               </div>
             ))}
@@ -179,7 +181,7 @@ export default function UserDropdown({ user, mode, onModeChange, onLogout }) {
                 }}
               >
                 <span className="menu-icon"><LogOut size={18} /></span>
-                <span className="menu-title">خروج از حساب</span>
+                <span className="menu-title">{t('user.logout')}</span>
               </button>
             </div>
           </div>,

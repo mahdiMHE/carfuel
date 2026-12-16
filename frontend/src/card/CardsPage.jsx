@@ -139,7 +139,7 @@ export default function CardsPage() {
           ) : (
             <>
             
-              <div className="dc-grid" dir="rtl">
+              <div className="dc-grid" >
                 {cards.map((c) => (
                   <div className="dc-card" key={c.id}>
 

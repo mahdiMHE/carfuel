@@ -1,0 +1,33 @@
+/*
+  تنظیمات چپ‌به‌راست (انگلیسی). فقط وقتی <html dir="ltr"> است اثر دارد؛ فارسی را عوض نمی‌کند.
+  اولین نسخه: فقط جاهایی که CSS خودمان به «چپ/راست فیزیکی» وابسته بود.
+  هر جای دیگری که در انگلیسی برعکس دیدید، همین‌جا یک قانون html[dir="ltr"] ... اضافه کنید.
+*/
+
+/* مودال‌ها: آیکن بالای مودال در انگلیسی سمت چپ است، پس دکمه‌ی بستن به راست می‌رود */
+html[dir="ltr"] .auth-close {
+  left: auto;
+  right: 14px;
+}
+
+/* باکس‌های قابل کلیک کارت‌ها: فلش به گوشه‌ی راست می‌رود و به راست اشاره می‌کند */
+html[dir="ltr"] .dc-stat-chevron {
+  left: auto;
+  right: 12px;
+  transform: scaleX(-1);
+}
+
+html[dir="ltr"] .dc-stat-clickable:hover .dc-stat-chevron {
+  transform: scaleX(-1) translateX(-3px); /* بعد از آینه‌شدن، به سمت راست حرکت می‌کند */
+}
+
+/* فرم‌ها: فلش لیست بازشو (آیکن فیلد سمت چپ است) به راست می‌رود و اعداد چپ‌چین می‌شوند */
+html[dir="ltr"] .field.is-select .form-select {
+  background-position: right 0.85rem center;
+}
+
+html[dir="ltr"] input[type="number"],
+html[dir="ltr"] .js-money,
+html[dir="ltr"] .js-date {
+  text-align: left;
+}

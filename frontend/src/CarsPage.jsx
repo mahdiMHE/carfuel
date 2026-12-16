@@ -139,7 +139,7 @@ export default function CarsPage() {
           ) : (
             <>
 
-              <div className="dc-grid" dir="rtl">
+              <div className="dc-grid">
                 {cars.map((c) => (
                   <div className="dc-card" key={c.id}>
 

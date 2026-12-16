@@ -1,17 +1,18 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Car, CardSim, Fuel, LogIn, Wrench } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { useI18n } from '../i18n/useI18n'
 import { activeTab } from './mobileNavLogic'
 
 // مسیر صفحه‌ی مدیریت کارت‌های سوخت (اگر مسیر شما فرق دارد، اینجا عوض کنید)
 const CARDS_PATH = '/fuel/cards'
 
-// ترتیب در صفحه‌ی راست‌به‌چپ از راست به چپ است؛ پروفایل مثل اینستاگرام آخرین (سمت چپ) است
+// ترتیب با جهت صفحه جابه‌جا می‌شود: پروفایل مثل اینستاگرام همیشه آخرین (انتهای نوار) است
 const ITEMS = [
-  { key: 'fuel', to: '/fuel', label: 'سوخت‌گیری', Icon: Fuel },
-  { key: 'cars', to: '/fuel/cars', label: 'ماشین‌ها', Icon: Car },
-  { key: 'cards', to: CARDS_PATH, label: 'کارت سوخت', Icon: CardSim },
-  { key: 'service', to: '/fuel/services', label: 'سرویس', Icon: Wrench },
+  { key: 'fuel', to: '/fuel', labelKey: 'nav.fuelShort', Icon: Fuel },
+  { key: 'cars', to: '/fuel/cars', labelKey: 'nav.carsShort', Icon: Car },
+  { key: 'cards', to: CARDS_PATH, labelKey: 'nav.cardsShort', Icon: CardSim },
+  { key: 'service', to: '/fuel/services', labelKey: 'nav.serviceShort', Icon: Wrench },
 ]
 
 /**
@@ -21,15 +22,17 @@ const ITEMS = [
  */
 export default function MobileNav() {
   const { pathname } = useLocation()
+  const { t } = useI18n()
   const { user, ready, requireAuth } = useAuth()
   const current = activeTab(pathname, CARDS_PATH)
 
   const letter = user ? (user.first_name || user.username).charAt(0).toUpperCase() : ''
 
   return (
-    <nav className="mnav" aria-label="منوی اصلی">
-      {ITEMS.map(({ key, to, label, Icon }) => {
+    <nav className="mnav" aria-label={t('nav.main')}>
+      {ITEMS.map(({ key, to, labelKey, Icon }) => {
         const active = current === key
+        const label = t(labelKey)
         return (
           <Link
             key={key}
@@ -49,9 +52,9 @@ export default function MobileNav() {
         <Link
           to="/fuel/profile"
           className={`mnav-item${current === 'profile' ? ' active' : ''}`}
-          aria-label="پروفایل"
+          aria-label={t('nav.profile')}
           aria-current={current === 'profile' ? 'page' : undefined}
-          title="پروفایل"
+          title={t('nav.profile')}
         >
           <span className="mnav-avatar">
             {user.avatar_url ? <img src={user.avatar_url} alt="" /> : letter}
@@ -59,7 +62,7 @@ export default function MobileNav() {
         </Link>
       ) : (
         ready && (
-          <button type="button" className="mnav-item" aria-label="ورود / ثبت‌نام" title="ورود / ثبت‌نام"
+          <button type="button" className="mnav-item" aria-label={t('common.loginOrRegister')} title={t('common.loginOrRegister')}
                   onClick={() => requireAuth()}>
             <LogIn size={26} strokeWidth={1.8} />
           </button>
