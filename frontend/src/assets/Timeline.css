@@ -63,10 +63,25 @@
   border: 1px solid rgba(128,128,128,.3); background: rgba(128,128,128,.08);
 }
 
+.tl-start-item { position: relative; padding-inline-start: 76px; padding-bottom: 56px; }
 .tl-start {
-  margin-inline-start: 76px; padding: 12px 14px; border-radius: 14px;
+  padding: 12px 14px; border-radius: 14px;
   border: 1px solid rgba(59,130,246,.35); background: rgba(59,130,246,.07);
-  font-weight: 700; font-size: .8rem; letter-spacing: .06em;
+}
+.tl-start-label { display: block; font-weight: 700; font-size: .8rem; letter-spacing: .06em; }
+.tl-start-date { display: block; margin-top: 2px; font-size: .8rem; opacity: .7; }
+
+/* خط سفید عرضی روی جاده = نقطه‌ی شروع */
+.tl-start-bar {
+  position: absolute; z-index: 4; top: 26px; height: 8px; width: 38px; border-radius: 999px;
+  inset-inline-start: calc(var(--road-x) + var(--road-w) / 2 - 19px);
+  background: #e9e9ef; box-shadow: 0 0 0 3px var(--tl-bg, #0f0f14);
+}
+/* ادامه‌ی جاده بعد از شروع کم‌کم محو می‌شود؛ --tl-bg را با رنگ پس‌زمینه‌ی صفحه یکی کن */
+.tl-start-item::after {
+  content: ""; position: absolute; z-index: 3; top: 34px; bottom: 0;
+  inset-inline-start: var(--road-x); width: var(--road-w);
+  background: linear-gradient(to bottom, transparent, var(--tl-bg, #0f0f14));
 }
 
 /* هدر ماه */

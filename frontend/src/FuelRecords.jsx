@@ -259,6 +259,9 @@ export default function FuelRecords() {
     )
   }
 
+  // قدیمی‌ترین تاریخ بین رکوردها = تاریخ شروع جاده
+  const startDate = items.reduce((min, it) => (it.date && (!min || it.date < min) ? it.date : min), '')
+
   return (
     <>
       {flash && (
@@ -576,9 +579,15 @@ export default function FuelRecords() {
                 </Fragment>
               )
             })}
+            {/* شروع جاده: روی خود جاده قرار دارد (خط سفید عرضی + برچسب کنارش) */}
+            <li className="tl-start-item">
+              <span className="tl-start-bar" aria-hidden="true" />
+              <div className="tl-start">
+                <span className="tl-start-label">{t('fuelRecords.startOfRoad')}</span>
+                {startDate && <span className="tl-start-date">{fmtDate(startDate)}</span>}
+              </div>
+            </li>
           </ol>
-
-          <div className="tl-start">{t('fuelRecords.startOfRoad')}</div>
         </div>
       )}
 
