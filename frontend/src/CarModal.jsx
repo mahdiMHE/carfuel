@@ -2,10 +2,12 @@ import { useEffect, useId, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Car, X } from 'lucide-react'
 import { getCsrf } from './auth/csrf'
-import './auth/auth.css' // استایل پایه‌ی مودال
+import { useI18n } from './i18n/useI18n'
+import './auth/auth.css' // base modal styles
 
-/** افزودن (car خالی) یا ویرایش (car پر) ماشین */
+/** Add (empty car) or edit (existing car) a car */
 export default function CarModal({ car, onClose, onSaved, onUnauthorized }) {
+  const { t } = useI18n()
   const titleId = useId()
   const isEdit = Boolean(car)
   const [name, setName] = useState(car?.name ?? '')
@@ -27,7 +29,7 @@ export default function CarModal({ car, onClose, onSaved, onUnauthorized }) {
     e.preventDefault()
     if (saving) return
     if (!name.trim()) {
-      setError('نام ماشین را وارد کنید.')
+      setError(t('cars.modal.nameRequired'))
       return
     }
     setSaving(true)
@@ -50,13 +52,13 @@ export default function CarModal({ car, onClose, onSaved, onUnauthorized }) {
         return
       }
       if (res.status === 404) {
-        setError('این ماشین پیدا نشد؛ ممکن است حذف شده باشد.')
+        setError(t('cars.modal.notFound'))
         return
       }
       const data = await res.json().catch(() => ({}))
-      setError(data.name?.[0] || data.detail || 'ذخیره انجام نشد. دوباره تلاش کنید.')
+      setError(data.name?.[0] || data.detail || t('common.saveFailed'))
     } catch {
-      setError('ارتباط با سرور برقرار نشد.')
+      setError(t('common.serverUnreachable'))
     } finally {
       setSaving(false)
     }
@@ -68,19 +70,25 @@ export default function CarModal({ car, onClose, onSaved, onUnauthorized }) {
       onMouseDown={(e) => e.target === e.currentTarget && !saving && onClose()}
     >
       <div className="auth-modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <button type="button" className="auth-close" onClick={onClose} disabled={saving} aria-label="بستن">
+        <button
+          type="button"
+          className="auth-close"
+          onClick={onClose}
+          disabled={saving}
+          aria-label={t('common.close')}
+        >
           <X size={18} />
         </button>
 
         <div className="auth-mark"><Car size={22} /></div>
-        <h2 id={titleId}>{isEdit ? 'ویرایش ماشین' : 'ماشین جدید'}</h2>
+        <h2 id={titleId}>{isEdit ? t('cars.modal.editTitle') : t('cars.modal.addTitle')}</h2>
         <p className="auth-sub">
-          {isEdit ? 'نام ماشین را تغییر دهید.' : 'نام ماشین را وارد کنید؛ مثلاً «پژو ۲۰۶».'}
+          {isEdit ? t('cars.modal.editSub') : t('cars.modal.addSub')}
         </p>
 
         <form onSubmit={onSubmit} noValidate>
           <div className="auth-group">
-            <label htmlFor="car-name" className="auth-label">نام ماشین</label>
+            <label htmlFor="car-name" className="auth-label">{t('cars.modal.nameLabel')}</label>
             <div className="auth-field">
               <input
                 id="car-name"
@@ -105,7 +113,11 @@ export default function CarModal({ car, onClose, onSaved, onUnauthorized }) {
           </div>
 
           <button type="submit" className="auth-submit" disabled={saving || !name.trim()}>
-            {saving ? 'در حال ذخیره…' : isEdit ? 'ذخیره تغییرات' : 'افزودن ماشین'}
+            {saving
+              ? t('common.saving')
+              : isEdit
+                ? t('cars.modal.submitEdit')
+                : t('cars.modal.submitAdd')}
           </button>
         </form>
       </div>
