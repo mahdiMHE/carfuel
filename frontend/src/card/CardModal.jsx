@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { CardSim, X } from 'lucide-react'
 import { getCsrf } from '../auth/csrf'
-import '../auth/auth.css' // استایل پایه‌ی مودال
+import { useI18n } from '../i18n/useI18n'
+import '../auth/auth.css' // base modal styles
 
-/** افزودن (card خالی) یا ویرایش (card پر) کارت سوخت؛ هر کارت سوخت به یک ماشین متصل است */
+/** Add (empty card) or edit (existing card) a fuel card; every fuel card is linked to a car */
 export default function CardModal({ card, cars = [], carsStatus, onClose, onSaved, onUnauthorized }) {
+  const { t } = useI18n()
   const titleId = useId()
   const isEdit = Boolean(card)
   const [name, setName] = useState(card?.name ?? '')
@@ -32,8 +34,8 @@ export default function CardModal({ card, cars = [], carsStatus, onClose, onSave
     e.preventDefault()
     if (saving) return
     const next = {}
-    if (!name.trim()) next.name = 'نام کارت سوخت را وارد کنید.'
-    if (!carId) next.car = 'ماشین را انتخاب کنید.'
+    if (!name.trim()) next.name = t('cards.modal.nameRequired')
+    if (!carId) next.car = t('cards.modal.carRequired')
     if (Object.keys(next).length) {
       setErrors(next)
       return
@@ -58,26 +60,26 @@ export default function CardModal({ card, cars = [], carsStatus, onClose, onSave
         return
       }
       if (res.status === 404) {
-        setErrors({ general: 'این کارت سوخت پیدا نشد؛ ممکن است حذف شده باشد.' })
+        setErrors({ general: t('cards.modal.notFound') })
         return
       }
       const data = await res.json().catch(() => ({}))
       setErrors({
         name: data.name?.[0],
         car: data.car?.[0],
-        general: data.detail || (data.name || data.car ? undefined : 'ذخیره انجام نشد. دوباره تلاش کنید.'),
+        general: data.detail || (data.name || data.car ? undefined : t('common.saveFailed')),
       })
     } catch {
-      setErrors({ general: 'ارتباط با سرور برقرار نشد.' })
+      setErrors({ general: t('common.serverUnreachable') })
     } finally {
       setSaving(false)
     }
   }
 
-  // اگر ماشینِ کارت هنوز در فهرست نیامده (مثلاً در حال بارگذاری)، همان را هم گزینه می‌کنیم
+  // If the card's car isn't in the list yet (e.g. still loading), add it as an option too
   const carOptions =
     card?.car != null && !cars.some((c) => c.id === card.car)
-      ? [{ id: card.car, name: card.car_name || `ماشین ${card.car}` }, ...cars]
+      ? [{ id: card.car, name: card.car_name || t('cards.modal.carFallback', { id: card.car }) }, ...cars]
       : cars
 
   const fieldStyle = { textAlign: 'start', paddingInline: 14 }
@@ -88,19 +90,23 @@ export default function CardModal({ card, cars = [], carsStatus, onClose, onSave
       onMouseDown={(e) => e.target === e.currentTarget && !saving && onClose()}
     >
       <div className="auth-modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <button type="button" className="auth-close" onClick={onClose} disabled={saving} aria-label="بستن">
+        <button
+          type="button"
+          className="auth-close"
+          onClick={onClose}
+          disabled={saving}
+          aria-label={t('common.close')}
+        >
           <X size={18} />
         </button>
 
         <div className="auth-mark"><CardSim size={22} /></div>
-        <h2 id={titleId}>{isEdit ? 'ویرایش کارت سوخت' : 'کارت سوخت جدید'}</h2>
-        <p className="auth-sub">
-          {isEdit ? 'نام یا ماشین کارت سوخت را تغییر دهید.' : 'نام کارت سوخت را بنویسید و ماشین آن را انتخاب کنید.'}
-        </p>
+        <h2 id={titleId}>{isEdit ? t('cards.modal.editTitle') : t('cards.modal.addTitle')}</h2>
+        <p className="auth-sub">{isEdit ? t('cards.modal.editSub') : t('cards.modal.addSub')}</p>
 
         <form onSubmit={onSubmit} noValidate>
           <div className="auth-group">
-            <label htmlFor="card-name" className="auth-label">نام کارت سوخت</label>
+            <label htmlFor="card-name" className="auth-label">{t('cards.modal.nameLabel')}</label>
             <div className="auth-field">
               <input
                 id="card-name"
@@ -110,7 +116,7 @@ export default function CardModal({ card, cars = [], carsStatus, onClose, onSave
                 autoFocus
                 autoComplete="off"
                 maxLength={100}
-                placeholder="مثلاً «کارت سوخت پژو ۲۰۶»"
+                placeholder={t('cards.modal.namePlaceholder')}
                 value={name}
                 onChange={(e) => {
                   setErrors((prev) => ({ ...prev, name: undefined, general: undefined }))
@@ -126,7 +132,7 @@ export default function CardModal({ card, cars = [], carsStatus, onClose, onSave
           </div>
 
           <div className="auth-group">
-            <label htmlFor="card-car" className="auth-label">ماشین</label>
+            <label htmlFor="card-car" className="auth-label">{t('cards.modal.carLabel')}</label>
             <div className="auth-field">
               <select
                 id="card-car"
@@ -141,7 +147,7 @@ export default function CardModal({ card, cars = [], carsStatus, onClose, onSave
                 aria-invalid={errors.car ? true : undefined}
                 aria-describedby="card-car-error"
               >
-                <option value="">ماشین را انتخاب کنید</option>
+                <option value="">{t('cards.modal.carPlaceholder')}</option>
                 {carOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
@@ -150,7 +156,8 @@ export default function CardModal({ card, cars = [], carsStatus, onClose, onSave
             </div>
             {noCars && (
               <div className="auth-hint auth-hint--muted">
-                ماشینی ثبت نکرده‌اید. <Link to="/fuel/cars" onClick={onClose}>افزودن ماشین</Link>
+                {t('cards.modal.noCars')}{' '}
+                <Link to="/fuel/cars" onClick={onClose}>{t('cards.modal.addCar')}</Link>
               </div>
             )}
           </div>
@@ -158,7 +165,11 @@ export default function CardModal({ card, cars = [], carsStatus, onClose, onSave
           {errors.general && <div className="auth-error" role="alert">{errors.general}</div>}
 
           <button type="submit" className="auth-submit" disabled={!canSubmit}>
-            {saving ? 'در حال ذخیره…' : isEdit ? 'ذخیره تغییرات' : 'افزودن کارت سوخت'}
+            {saving
+              ? t('common.saving')
+              : isEdit
+                ? t('cards.modal.submitEdit')
+                : t('cards.modal.submitAdd')}
           </button>
         </form>
       </div>

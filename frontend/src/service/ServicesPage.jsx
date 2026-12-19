@@ -11,12 +11,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { getCsrf } from '../auth/csrf'
 import { computeReminders } from './serviceReminders'
+import { useI18n } from '../i18n/useI18n'
 import '../assets/ServicesPage.css'
 import CarFilter from '../CarFilter.jsx'
 import { useCarFilter } from '../carFilter'
 
 const SERVICES_URL = '/api/services/'
-const FUEL_URL = '/api/fuel/' // فقط برای کیلومتر فعلی ماشین‌ها (محاسبه‌ی یادآوری)
+const FUEL_URL = '/api/fuel/' // only for cars' current odometer (reminder calculation)
 
 const STATUS_UI = {
   overdue: 'badge-light-danger',
@@ -24,30 +25,33 @@ const STATUS_UI = {
   ok: 'badge-light-success',
 }
 
-const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
-
-// تاریخ میلادی YYYY-MM-DD -> شمسی
-const fmtDate = (s) => {
-  if (!s) return '—'
-  return new Date(`${s}T00:00:00`).toLocaleDateString('fa-IR-u-ca-persian', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
-}
-
-const reminderText = (r) => {
-  if (r.status === 'overdue') {
-    return r.remaining < 0 ? `${nf(-r.remaining)} کیلومتر از موعد گذشته` : 'به موعد تعویض رسیده'
-  }
-  return `${nf(r.remaining)} کیلومتر مانده`
-}
-
 export default function ServicesPage() {
+  const { t, lang } = useI18n()
   const { user, ready, requireAuth, refreshUser } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [carId, setCarId] = useCarFilter()
+
+  const locale = lang === 'fa' ? 'fa-IR' : 'en-US'
+  const nf = (n, d = 0) => Number(n).toLocaleString(locale, { maximumFractionDigits: d })
+
+  // Gregorian date YYYY-MM-DD -> Jalali (fa) or readable Gregorian (en)
+  const fmtDate = (s) => {
+    if (!s) return '—'
+    const d = new Date(`${s}T00:00:00`)
+    return lang === 'fa'
+      ? d.toLocaleDateString('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' })
+      : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  }
+
+  const reminderText = (r) => {
+    if (r.status === 'overdue') {
+      return r.remaining < 0
+        ? t('services.list.overdueBy', { km: nf(-r.remaining) })
+        : t('services.list.due')
+    }
+    return t('services.list.remaining', { km: nf(r.remaining) })
+  }
 
   const [services, setServices] = useState([])
   const [fuel, setFuel] = useState([])
@@ -71,7 +75,7 @@ export default function ServicesPage() {
     })
   }
 
-  // پیام موفقیت بعد از ثبت یا ویرایش (از صفحه‌ی فرم با state روتر می‌آید)
+  // Success message after create/edit (comes from the form page via router state)
   const [flash, setFlash] = useState(() => location.state?.flash ?? '')
   useEffect(() => {
     if (location.state?.flash) {
@@ -97,7 +101,7 @@ export default function ServicesPage() {
       const data = await res.json()
       setServices(Array.isArray(data) ? data : data.results ?? [])
 
-      // کیلومتر سوخت‌گیری‌ها فقط برای یادآوری لازم است؛ اگر نیامد، با کیلومتر سرویس‌ها حساب می‌شود
+      // Fuel odometers are only needed for reminders; if missing, service odometers are used
       try {
         const f = await fetch(FUEL_URL, { credentials: 'same-origin' })
         if (f.ok) {
@@ -105,7 +109,7 @@ export default function ServicesPage() {
           setFuel(Array.isArray(fd) ? fd : fd.results ?? [])
         }
       } catch {
-        /* مهم نیست */
+        /* not important */
       }
       setState('ready')
     } catch {
@@ -113,7 +117,7 @@ export default function ServicesPage() {
     }
   }, [])
 
-  // با هر تغییر کاربر، داده‌ها دوباره و فقط برای همان کاربر گرفته می‌شوند
+  // On every user change, reload data for that user only
   const username = user?.username ?? null
   useEffect(() => {
     if (!ready) return
@@ -145,15 +149,15 @@ export default function ServicesPage() {
         headers: { 'X-CSRFToken': getCsrf() },
       })
       if (res.status === 401 || res.status === 403) {
-        setActionError('اجازه‌ی انجام این کار نیست؛ دوباره وارد شوید یا صفحه را بارگذاری کنید.')
+        setActionError(t('services.errors.notAllowedReload'))
         await refreshUser()
         return
       }
-      // 404 یعنی قبلاً حذف شده؛ در هر دو حالت از جدول برداشته می‌شود
+      // 404 means already deleted; remove from the table either way
       if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`)
       setServices((prev) => prev.filter((s) => s.id !== id))
     } catch {
-      setActionError('حذف انجام نشد. دوباره تلاش کنید.')
+      setActionError(t('services.errors.deleteFailed'))
     } finally {
       setBusyId(null)
       setConfirmId(null)
@@ -173,7 +177,7 @@ export default function ServicesPage() {
   if (!ready || state === 'loading') {
     return (
       <div className="card card-flush mb-5 mb-xl-10">
-        <div className="card-body text-center text-gray-500 py-15">در حال بارگذاری…</div>
+        <div className="card-body text-center text-gray-500 py-15">{t('common.loading')}</div>
       </div>
     )
   }
@@ -182,9 +186,9 @@ export default function ServicesPage() {
     return (
       <div className="card card-flush mb-5 mb-xl-10">
         <div className="card-body text-center py-15">
-          <p className="text-gray-600 fs-5 mb-5">برای مشاهده‌ی سرویس‌ها باید وارد شوید یا ثبت‌نام کنید.</p>
+          <p className="text-gray-600 fs-5 mb-5">{t('services.list.loginRequired')}</p>
           <button type="button" className="btn btn-primary" onClick={() => requireAuth()}>
-            ورود / ثبت‌نام
+            {t('common.loginOrRegister')}
           </button>
         </div>
       </div>
@@ -195,10 +199,8 @@ export default function ServicesPage() {
     return (
       <div className="card card-flush mb-5 mb-xl-10">
         <div className="card-body text-center py-15">
-          <p className="text-gray-600 fs-5 mb-5">
-            دریافت اطلاعات از سرور انجام نشد. مطمئن شوید سرور جنگو اجرا است.
-          </p>
-          <button type="button" className="btn btn-primary" onClick={reload}>تلاش دوباره</button>
+          <p className="text-gray-600 fs-5 mb-5">{t('services.errors.loadFailed')}</p>
+          <button type="button" className="btn btn-primary" onClick={reload}>{t('common.retry')}</button>
         </div>
       </div>
     )
@@ -209,25 +211,25 @@ export default function ServicesPage() {
       {flash && (
         <div className="alert alert-success d-flex align-items-center p-4 mb-5" role="status">
           <span className="flex-grow-1 fw-semibold">{flash}</span>
-          <button type="button" className="btn-close" aria-label="بستن پیام" onClick={() => setFlash('')} />
+          <button type="button" className="btn-close" aria-label={t('common.closeMessage')} onClick={() => setFlash('')} />
         </div>
       )}
       {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
 
-      {/* فیلتر ماشین */}
+      {/* Car filter */}
       <div className="d-flex align-items-center justify-content-end gap-3 mb-5">
-        <span className="text-gray-600 fs-7">نمایش:</span>
+        <span className="text-gray-600 fs-7">{t('services.list.show')}</span>
         <CarFilter carId={carId} onChange={setCarId} />
       </div>
 
-      {/* یادآوری تعویض روغن */}
+      {/* Oil change reminders */}
       {reminders.length > 0 && (
         <div className="card card-flush mb-5">
           <div className="card-header pt-7">
             <h3 className="card-title align-items-start flex-column">
-              <span className="card-label fw-bold text-gray-900">یادآوری تعویض روغن</span>
+              <span className="card-label fw-bold text-gray-900">{t('services.list.reminderTitle')}</span>
               <span className="text-gray-500 mt-1 fw-semibold fs-6">
-                بر اساس آخرین تعویض روغن و کیلومتر فعلی هر ماشین
+                {t('services.list.reminderSub')}
               </span>
             </h3>
           </div>
@@ -238,7 +240,7 @@ export default function ServicesPage() {
                 <div>
                   <div className="fw-bold text-gray-900">{r.carName}</div>
                   <div className="text-gray-500 fs-7">
-                    کیلومتر فعلی {nf(r.currentOdo)} · تعویض بعدی در {nf(r.nextOdo)}
+                    {t('services.list.odoLine', { current: nf(r.currentOdo), next: nf(r.nextOdo) })}
                   </div>
                 </div>
                 <span className={`badge py-3 px-4 fs-7 ${STATUS_UI[r.status]}`}>{reminderText(r)}</span>
@@ -248,19 +250,19 @@ export default function ServicesPage() {
         </div>
       )}
 
-      {/* سابقه‌ی سرویس‌ها */}
+      {/* Service history */}
       <div className="card card-flush mb-5 mb-xl-10">
         <div className="card-header pt-7">
           <h3 className="card-title align-items-start flex-column">
-            <span className="card-label fw-bold text-gray-900">سابقه‌ی سرویس‌ها</span>
+            <span className="card-label fw-bold text-gray-900">{t('services.list.historyTitle')}</span>
             <span className="text-gray-500 mt-1 fw-semibold fs-6">
               {shownServices.length === 0
-                ? (carId ? 'برای این ماشین سرویسی ثبت نشده است' : 'هنوز سرویسی ثبت نشده است')
-                : `${nf(shownServices.length)} سرویس ثبت شده است`}
+                ? (carId ? t('services.list.noneForCar') : t('services.list.noneYet'))
+                : t('services.list.count', { count: nf(shownServices.length) })}
             </span>
           </h3>
           <div className="card-toolbar">
-            <Link to="/fuel/services/new" className="btn btn-sm btn-primary">ثبت سرویس جدید</Link>
+            <Link to="/fuel/services/new" className="btn btn-sm btn-primary">{t('services.list.newService')}</Link>
           </div>
         </div>
 
@@ -268,193 +270,182 @@ export default function ServicesPage() {
           {shownServices.length === 0 ? (
             <div className="text-center py-10">
               <p className="text-gray-500 mb-5">
-                {carId
-                  ? 'برای این ماشین سرویسی ثبت نشده است.'
-                  : 'سرویس‌های انجام‌شده روی ماشین‌هایتان را اینجا ثبت کنید.'}
+                {carId ? t('services.list.emptyHintCar') : t('services.list.emptyHint')}
               </p>
               {!carId && (
-                <Link to="/fuel/services/new" className="btn btn-primary">ثبت اولین سرویس</Link>
+                <Link to="/fuel/services/new" className="btn btn-primary">{t('services.list.addFirst')}</Link>
               )}
             </div>
           ) : (
             <>
-            
-                <div className="service-cards-grid" >
+              <div className="service-cards-grid">
+                {shownServices.map((s) => {
+                  const filters = [
+                    s.oil_filter_changed && t('services.list.oilFilter'),
+                    s.air_filter_changed && t('services.list.airFilter'),
+                    s.cabin_filter_changed && t('services.list.cabinFilter'),
+                  ].filter(Boolean)
 
-                  {shownServices.map((s) => {
-                    const filters = [
-                      s.oil_filter_changed && 'فیلتر روغن',
-                      s.air_filter_changed && 'فیلتر هوا',
-                      s.cabin_filter_changed && 'فیلتر کابین',
-                    ].filter(Boolean)
+                  const isExpanded = expandedIds.has(s.id)
 
-                    const isExpanded = expandedIds.has(s.id)
-
-                    return (
-                      <article className="service-item-card" key={s.id}>
-
-                        {/* Header */}
-                        <div className="service-card-header">
-
-                          <div className="service-card-heading">
-                            <div className="service-card-icon">
-                              <Wrench size={21} />
-                            </div>
-
-                            <div className="service-card-title">
-                              <h4>{s.service_type_label || 'سرویس خودرو'}</h4>
-                              <span>{s.car_name || 'بدون نام ماشین'}</span>
-                            </div>
+                  return (
+                    <article className="service-item-card" key={s.id}>
+                      {/* Header */}
+                      <div className="service-card-header">
+                        <div className="service-card-heading">
+                          <div className="service-card-icon">
+                            <Wrench size={21} />
                           </div>
 
-                          {/* Actions */}
-                          <div className="service-card-actions">
-
-                            {confirmId === s.id ? (
-                              <div className="service-delete-confirm">
-                                <span>حذف شود؟</span>
-
-                                <button
-                                  type="button"
-                                  className="service-confirm-yes"
-                                  disabled={busyId === s.id}
-                                  onClick={() => deleteService(s.id)}
-                                >
-                                  {busyId === s.id ? '...' : 'بله'}
-                                </button>
-
-                                <button
-                                  type="button"
-                                  className="service-confirm-no"
-                                  disabled={busyId === s.id}
-                                  onClick={() => setConfirmId(null)}
-                                >
-                                  خیر
-                                </button>
-                              </div>
-                            ) : (
-                              <>
-                                <Link
-                                  to={`/fuel/services/${s.id}/edit`}
-                                  className="service-action-btn service-edit-btn"
-                                  title="ویرایش"
-                                  aria-label={`ویرایش سرویس ${s.car_name}`}
-                                >
-                                  <Pencil size={16} />
-                                </Link>
-
-                                <button
-                                  type="button"
-                                  className="service-action-btn service-delete-btn"
-                                  title="حذف"
-                                  aria-label={`حذف سرویس ${s.car_name}`}
-                                  onClick={() => {
-                                    setActionError('')
-                                    setConfirmId(s.id)
-                                  }}
-                                >
-                                  <Trash2 size={16} />
-                                </button>
-                              </>
-                            )}
-
+                          <div className="service-card-title">
+                            <h4>
+                              {s.service_type
+                                ? t(`services.types.${s.service_type}`)
+                                : t('services.list.defaultTitle')}
+                            </h4>
+                            <span>{s.car_name || t('services.list.noCarName')}</span>
                           </div>
                         </div>
 
-                        {/* Main Information */}
-                        <div className="service-card-main">
+                        {/* Actions */}
+                        <div className="service-card-actions">
+                          {confirmId === s.id ? (
+                            <div className="service-delete-confirm">
+                              <span>{t('services.list.confirmDelete')}</span>
 
-                          <div className="service-info-box">
-                            <span>تاریخ سرویس</span>
-                            <strong>{fmtDate(s.service_date)}</strong>
+                              <button
+                                type="button"
+                                className="service-confirm-yes"
+                                disabled={busyId === s.id}
+                                onClick={() => deleteService(s.id)}
+                              >
+                                {busyId === s.id ? '...' : t('common.yes')}
+                              </button>
+
+                              <button
+                                type="button"
+                                className="service-confirm-no"
+                                disabled={busyId === s.id}
+                                onClick={() => setConfirmId(null)}
+                              >
+                                {t('common.no')}
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <Link
+                                to={`/fuel/services/${s.id}/edit`}
+                                className="service-action-btn service-edit-btn"
+                                title={t('common.edit')}
+                                aria-label={t('services.list.editService', { car: s.car_name })}
+                              >
+                                <Pencil size={16} />
+                              </Link>
+
+                              <button
+                                type="button"
+                                className="service-action-btn service-delete-btn"
+                                title={t('common.delete')}
+                                aria-label={t('services.list.deleteService', { car: s.car_name })}
+                                onClick={() => {
+                                  setActionError('')
+                                  setConfirmId(s.id)
+                                }}
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Main Information */}
+                      <div className="service-card-main">
+                        <div className="service-info-box">
+                          <span>{t('services.list.serviceDate')}</span>
+                          <strong>{fmtDate(s.service_date)}</strong>
+                        </div>
+
+                        <div className="service-info-box">
+                          <span>{t('services.list.odometer')}</span>
+                          <strong>{nf(s.odo)} <small>{t('units.kilometer')}</small></strong>
+                        </div>
+
+                        <div className="service-info-box service-price-box">
+                          <span>{t('services.list.cost')}</span>
+                          <strong>
+                            {s.price == null ? '—' : nf(s.price)}
+                            <small> {t('common.currency')}</small>
+                          </strong>
+                        </div>
+                      </div>
+
+                      {/* Expand Button */}
+                      <button
+                        type="button"
+                        className="service-expand-btn"
+                        onClick={() => toggleExpanded(s.id)}
+                        aria-expanded={isExpanded}
+                        aria-controls={`service-details-${s.id}`}
+                      >
+                        <span>
+                          {isExpanded ? t('services.list.hideDetails') : t('services.list.showDetails')}
+                        </span>
+
+                        {isExpanded
+                          ? <ChevronUp size={18} />
+                          : <ChevronDown size={18} />
+                        }
+                      </button>
+
+                      {/* Additional Information */}
+                      {isExpanded && (
+                        <div
+                          className="service-card-details"
+                          id={`service-details-${s.id}`}
+                        >
+                          <div className="service-detail-item">
+                            <span>{t('services.list.oilName')}</span>
+                            <strong>{s.oil_name || '—'}</strong>
                           </div>
 
-                          <div className="service-info-box">
-                            <span>کیلومتر خودرو</span>
-                            <strong>{nf(s.odo)} <small>کیلومتر</small></strong>
+                          <div className="service-detail-item">
+                            <span>{t('services.list.changedFilters')}</span>
+
+                            <div className="service-filter-list">
+                              {filters.length ? (
+                                filters.map((name) => (
+                                  <span key={name} className="service-filter-badge">
+                                    {name}
+                                  </span>
+                                ))
+                              ) : (
+                                <strong>{t('services.list.noneRecorded')}</strong>
+                              )}
+                            </div>
                           </div>
 
-                          <div className="service-info-box service-price-box">
-                            <span>هزینه سرویس</span>
+                          <div className="service-detail-item">
+                            <span>{t('services.list.nextOilChange')}</span>
+
                             <strong>
-                              {s.price == null ? '—' : nf(s.price)}
-                              <small> تومان</small>
+                              {s.next_oil_change_odo == null
+                                ? '—'
+                                : `${nf(s.next_oil_change_odo)} ${t('units.kilometer')}`}
                             </strong>
                           </div>
-
                         </div>
-
-                        {/* Expand Button */}
-                        <button
-                          type="button"
-                          className="service-expand-btn"
-                          onClick={() => toggleExpanded(s.id)}
-                          aria-expanded={isExpanded}
-                          aria-controls={`service-details-${s.id}`}
-                        >
-                          <span>
-                            {isExpanded ? 'بستن جزئیات' : 'مشاهده همه جزئیات'}
-                          </span>
-
-                          {isExpanded
-                            ? <ChevronUp size={18} />
-                            : <ChevronDown size={18} />
-                          }
-                        </button>
-
-                        {/* Additional Information */}
-                        {isExpanded && (
-                          <div
-                            className="service-card-details"
-                            id={`service-details-${s.id}`}
-                          >
-
-                            <div className="service-detail-item">
-                              <span>نام روغن</span>
-                              <strong>{s.oil_name || '—'}</strong>
-                            </div>
-
-                            <div className="service-detail-item">
-                              <span>فیلترهای تعویض‌شده</span>
-
-                              <div className="service-filter-list">
-                                {filters.length ? (
-                                  filters.map((name) => (
-                                    <span key={name} className="service-filter-badge">
-                                      {name}
-                                    </span>
-                                  ))
-                                ) : (
-                                  <strong>موردی ثبت نشده</strong>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="service-detail-item">
-                              <span>تعویض بعدی روغن در کیلومتر</span>
-
-                              <strong>
-                                {s.next_oil_change_odo == null
-                                  ? '—'
-                                  : `${nf(s.next_oil_change_odo)} کیلومتر`}
-                              </strong>
-                            </div>
-
-                          </div>
-                        )}
-
-                      </article>
-                    )
-                  })}
-
-                </div>
-
+                      )}
+                    </article>
+                  )
+                })}
+              </div>
             </>
           )}
         </div>
       </div>
-      
-      {/* سرویس های دیگر */}
+
+      {/* Other services */}
       <OtherServicesSection fuel={fuel} services={services} carId={carId} />
     </>
   )

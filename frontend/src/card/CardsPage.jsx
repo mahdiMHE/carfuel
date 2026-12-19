@@ -2,25 +2,28 @@ import { useEffect, useState } from 'react'
 import { Pencil, Trash2, CreditCard } from 'lucide-react'
 import CardModal from './CardModal'
 import { useCards } from './useCards'
-import { useCars } from '../useCars' // فهرست ماشین‌ها برای مودال (اگر useCars.js جای دیگری است، مسیر را عوض کنید)
+import { useCars } from '../useCars' // car list for the modal (adjust the path if useCars.js lives elsewhere)
 import { useAuth } from '../auth/AuthContext'
 import { getCsrf } from '../auth/csrf'
+import { useI18n } from '../i18n/useI18n'
 import '../assets/DataCards.css'
 
-const nf = (n, d = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: d })
-
 export default function CardsPage() {
+  const { t, lang } = useI18n()
   const { requireAuth, refreshUser } = useAuth()
   const { cards, setCards, status, reload } = useCards()
   const { cars, status: carsStatus } = useCars()
 
-  const [modal, setModal] = useState(null) // { card } برای ویرایش، {} برای افزودن
+  const locale = lang === 'fa' ? 'fa-IR' : 'en-US'
+  const nf = (n, d = 0) => Number(n).toLocaleString(locale, { maximumFractionDigits: d })
+
+  const [modal, setModal] = useState(null) // { card } for edit, {} for add
   const [confirmId, setConfirmId] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
   const [flash, setFlash] = useState('')
 
-  // پیام موفقیت بعد از ۵ ثانیه بسته می‌شود
+  // Success message closes after 5 seconds
   useEffect(() => {
     if (!flash) return undefined
     const timer = setTimeout(() => setFlash(''), 5000)
@@ -28,17 +31,17 @@ export default function CardsPage() {
   }, [flash])
 
   const handleUnauthorized = async () => {
-    setActionError('اجازه‌ی انجام این کار نیست؛ دوباره وارد شوید یا صفحه را بارگذاری کنید.')
+    setActionError(t('cards.errors.notAllowed'))
     await refreshUser()
   }
 
   const onSaved = (saved, isEdit) => {
     setCards((prev) => {
       const next = isEdit ? prev.map((c) => (c.id === saved.id ? saved : c)) : [...prev, saved]
-      return next.sort((a, b) => a.name.localeCompare(b.name, 'fa'))
+      return next.sort((a, b) => a.name.localeCompare(b.name, lang))
     })
     setModal(null)
-    setFlash(isEdit ? 'تغییرات کارت سوخت ذخیره شد.' : 'کارت سوخت با موفقیت اضافه شد.')
+    setFlash(isEdit ? t('cards.flash.saved') : t('cards.flash.added'))
   }
 
   const deleteCard = async (id) => {
@@ -54,12 +57,12 @@ export default function CardsPage() {
         await handleUnauthorized()
         return
       }
-      // 404 یعنی قبلاً حذف شده؛ در هر دو حالت از جدول برداشته می‌شود
+      // 404 means already deleted; remove from the table either way
       if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`)
       setCards((prev) => prev.filter((c) => c.id !== id))
-      setFlash('کارت سوخت حذف شد.')
+      setFlash(t('cards.flash.deleted'))
     } catch {
-      setActionError('حذف انجام نشد. دوباره تلاش کنید.')
+      setActionError(t('cards.errors.deleteFailed'))
     } finally {
       setBusyId(null)
       setConfirmId(null)
@@ -69,7 +72,7 @@ export default function CardsPage() {
   if (status === 'idle' || status === 'loading') {
     return (
       <div className="card card-flush mb-5 mb-xl-10">
-        <div className="card-body text-center text-gray-500 py-15">در حال بارگذاری…</div>
+        <div className="card-body text-center text-gray-500 py-15">{t('common.loading')}</div>
       </div>
     )
   }
@@ -78,9 +81,9 @@ export default function CardsPage() {
     return (
       <div className="card card-flush mb-5 mb-xl-10">
         <div className="card-body text-center py-15">
-          <p className="text-gray-600 fs-5 mb-5">برای مدیریت کارت سوخت ها باید وارد شوید یا ثبت‌نام کنید.</p>
+          <p className="text-gray-600 fs-5 mb-5">{t('cards.loginRequired')}</p>
           <button type="button" className="btn btn-primary" onClick={() => requireAuth()}>
-            ورود / ثبت‌نام
+            {t('common.loginOrRegister')}
           </button>
         </div>
       </div>
@@ -91,10 +94,10 @@ export default function CardsPage() {
     return (
       <div className="card card-flush mb-5 mb-xl-10">
         <div className="card-body text-center py-15">
-          <p className="text-gray-600 fs-5 mb-5">
-            دریافت اطلاعات از سرور انجام نشد. 
-          </p>
-          <button type="button" className="btn btn-primary" onClick={reload}>تلاش دوباره</button>
+          <p className="text-gray-600 fs-5 mb-5">{t('common.loadFailed')}</p>
+          <button type="button" className="btn btn-primary" onClick={reload}>
+            {t('common.retry')}
+          </button>
         </div>
       </div>
     )
@@ -105,7 +108,7 @@ export default function CardsPage() {
       {flash && (
         <div className="alert alert-success d-flex align-items-center p-4 mb-5" role="status">
           <span className="flex-grow-1 fw-semibold">{flash}</span>
-          <button type="button" className="btn-close" aria-label="بستن پیام" onClick={() => setFlash('')} />
+          <button type="button" className="btn-close" aria-label={t('common.closeMessage')} onClick={() => setFlash('')} />
         </div>
       )}
       {actionError && <div className="alert alert-danger p-4 mb-5" role="alert">{actionError}</div>}
@@ -113,157 +116,126 @@ export default function CardsPage() {
       <div className="card card-flush mb-5 mb-xl-10 dc-page-card">
         <div className="card-header">
           <h3 className="card-title align-items-start flex-column">
-            <span className="card-label fw-bold text-gray-900">مدیریت کارت سوخت ها</span>
+            <span className="card-label fw-bold text-gray-900">{t('cards.title')}</span>
             <span className="text-gray-500 mt-1 fw-semibold fs-6">
-              {cards.length === 0 ? 'هنوز کارت سوختی ثبت نشده است' : `${nf(cards.length)} کارت سوخت ثبت شده است`}
+              {cards.length === 0 ? t('cards.noneYet') : t('cards.count', { count: nf(cards.length) })}
             </span>
           </h3>
           <div className="card-toolbar">
             <button type="button" className="btn btn-sm btn-primary" onClick={() => setModal({})}>
-              کارت سوخت جدید
+              {t('cards.newCard')}
             </button>
           </div>
         </div>
-
-      
       </div>
+
       {/* start cards body */}
-       <div className="card-body">
-          {cards.length === 0 ? (
-            <div className="text-center py-10">
-              <p className="text-gray-500 mb-5">برای انتخاب کارت سوخت هنگام ثبت سوخت‌گیری، اول کارت سوختتان را اضافه کنید.</p>
-              <button type="button" className="btn btn-primary" onClick={() => setModal({})}>
-                افزودن اولین کارت سوخت
-              </button>
-            </div>
-          ) : (
-            <>
-            
-              <div className="dc-grid" >
-                {cards.map((c) => (
-                  <div className="dc-card" key={c.id}>
-
-                    {/* Header */}
-                    <div className="dc-header">
-
-                      <div className="dc-heading">
-                        <div className="dc-icon">
-                          <CreditCard size={20} />
-                        </div>
-
-                        <div className="dc-title">
-                          <h4>{c.name}</h4>
-                          <span>
-                            {c.car_name ?? 'بدون ماشین متصل'}
-                          </span>
-                        </div>
+      <div className="card-body">
+        {cards.length === 0 ? (
+          <div className="text-center py-10">
+            <p className="text-gray-500 mb-5">{t('cards.emptyHint')}</p>
+            <button type="button" className="btn btn-primary" onClick={() => setModal({})}>
+              {t('cards.addFirst')}
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="dc-grid">
+              {cards.map((c) => (
+                <div className="dc-card" key={c.id}>
+                  {/* Header */}
+                  <div className="dc-header">
+                    <div className="dc-heading">
+                      <div className="dc-icon">
+                        <CreditCard size={20} />
                       </div>
-
-                      {/* Actions */}
-                      <div className="dc-actions">
-
-                        {confirmId === c.id ? (
-                          <div className="dc-delete-confirm">
-
-                            <span>حذف شود؟</span>
-
-                            <button
-                              type="button"
-                              className="dc-confirm-yes"
-                              disabled={busyId === c.id}
-                              onClick={() => deleteCard(c.id)}
-                            >
-                              {busyId === c.id ? '...' : 'بله'}
-                            </button>
-
-                            <button
-                              type="button"
-                              className="dc-confirm-no"
-                              disabled={busyId === c.id}
-                              onClick={() => setConfirmId(null)}
-                            >
-                              خیر
-                            </button>
-
-                          </div>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              className="dc-action-btn dc-edit-btn"
-                              title="ویرایش"
-                              aria-label={`ویرایش ${c.name}`}
-                              onClick={() => setModal({ card: c })}
-                            >
-                              <Pencil size={17} />
-                            </button>
-
-                            <button
-                              type="button"
-                              className="dc-action-btn dc-delete-btn"
-                              title="حذف"
-                              aria-label={`حذف ${c.name}`}
-                              onClick={() => {
-                                setActionError('')
-                                setConfirmId(c.id)
-                              }}
-                            >
-                              <Trash2 size={17} />
-                            </button>
-                          </>
-                        )}
-
+                      <div className="dc-title">
+                        <h4>{c.name}</h4>
+                        <span>{c.car_name ?? t('cards.noCarLinked')}</span>
                       </div>
                     </div>
 
-                    {/* Statistics */}
-                    <div className="dc-body">
-
-                      <div className="dc-stat">
-                        <span className="dc-stat-label">
-                          تعداد سوخت‌گیری
-                        </span>
-
-                        <strong>
-                          {nf(c.fuel_count ?? 0)}
-                        </strong>
-                      </div>
-
-                      <div className="dc-stat">
-                        <span className="dc-stat-label">
-                          مصرف کل
-                        </span>
-
-                        <strong>
-                          {nf(c.total_litres ?? 0, 2)}
-                          <small> لیتر</small>
-                        </strong>
-                      </div>
-
-                      <div className="dc-stat dc-stat-total dc-stat-full">
-                        <span className="dc-stat-label">
-                          هزینه کل سوخت‌گیری
-                        </span>
-
-                        <strong>
-                          {nf(c.total_price ?? 0, 2)}
-                          <small> تومان</small>
-                        </strong>
-                      </div>
-
+                    {/* Actions */}
+                    <div className="dc-actions">
+                      {confirmId === c.id ? (
+                        <div className="dc-delete-confirm">
+                          <span>{t('cards.confirmDelete')}</span>
+                          <button
+                            type="button"
+                            className="dc-confirm-yes"
+                            disabled={busyId === c.id}
+                            onClick={() => deleteCard(c.id)}
+                          >
+                            {busyId === c.id ? '...' : t('common.yes')}
+                          </button>
+                          <button
+                            type="button"
+                            className="dc-confirm-no"
+                            disabled={busyId === c.id}
+                            onClick={() => setConfirmId(null)}
+                          >
+                            {t('common.no')}
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="dc-action-btn dc-edit-btn"
+                            title={t('common.edit')}
+                            aria-label={t('cards.editCard', { name: c.name })}
+                            onClick={() => setModal({ card: c })}
+                          >
+                            <Pencil size={17} />
+                          </button>
+                          <button
+                            type="button"
+                            className="dc-action-btn dc-delete-btn"
+                            title={t('common.delete')}
+                            aria-label={t('cards.deleteCard', { name: c.name })}
+                            onClick={() => {
+                              setActionError('')
+                              setConfirmId(c.id)
+                            }}
+                          >
+                            <Trash2 size={17} />
+                          </button>
+                        </>
+                      )}
                     </div>
-
                   </div>
-                ))}
-              </div>
 
-              <p className="text-gray-500 fs-7 mt-5 mb-0">
-                با حذف یک کارت سوخت، سوخت‌گیری‌های آن حذف نمی‌شوند و فقط بدون کارت سوخت می‌مانند.
-              </p>
+                  {/* Statistics */}
+                  <div className="dc-body">
+                    <div className="dc-stat">
+                      <span className="dc-stat-label">{t('cards.fuelCount')}</span>
+                      <strong>{nf(c.fuel_count ?? 0)}</strong>
+                    </div>
 
-            </>
-          )}
-        </div>
+                    <div className="dc-stat">
+                      <span className="dc-stat-label">{t('cards.totalLitres')}</span>
+                      <strong>
+                        {nf(c.total_litres ?? 0, 2)}
+                        <small> {t('units.liter')}</small>
+                      </strong>
+                    </div>
+
+                    <div className="dc-stat dc-stat-total dc-stat-full">
+                      <span className="dc-stat-label">{t('cards.totalCost')}</span>
+                      <strong>
+                        {nf(c.total_price ?? 0, 2)}
+                        <small> {t('common.currency')}</small>
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <p className="text-gray-500 fs-7 mt-5 mb-0">{t('cards.deleteNote')}</p>
+          </>
+        )}
+      </div>
 
       {modal && (
         <CardModal
