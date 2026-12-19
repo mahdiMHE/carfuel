@@ -19,6 +19,7 @@ export default {
     serverUnreachable: 'ارتباط با سرور برقرار نشد.',
     saveFailed: 'ذخیره انجام نشد. دوباره تلاش کنید.',
     notAllowed: 'اجازه‌ی انجام این کار نیست؛ دوباره وارد شوید.',
+    add: 'ثبت داده جدید'
   },
   units: {
     kilometer: 'کیلومتر',
@@ -36,9 +37,13 @@ export default {
     main: 'منوی اصلی',
     fuelShort: 'سوخت‌گیری',
     carsShort: 'ماشین‌ها',
-    cardsShort: 'کارت سوخت',
+    cardsShort: 'کارت‌ها',
+    historyShort: 'تاریخچه',
+    addShort: 'ثبت',
+    moreShort: 'بیشتر',
     serviceShort: 'سرویس',
     profile: 'پروفایل',
+    add: 'ثبت داده جدید',
   },
   footer: {
     text: 'کارفیول - مدیریت ماشین، استفاده آزاد',
