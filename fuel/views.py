@@ -8,7 +8,6 @@ from rest_framework.permissions import IsAuthenticated
 from .models import Car, Card, fuel
 from .serializers import CarSerializer, CardSerializer, FuelEntrySerializer
 
-
 def totals():
     """مجموع لیتر و مبلغ سوخت‌گیری‌ها (صفر اگر سوخت‌گیری ندارد) — برای ماشین و کارت سوخت."""
     return {

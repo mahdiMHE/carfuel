@@ -461,4 +461,11 @@ carFilter: {
   selectedCar: 'ماشین انتخاب‌شده',
   showAll: 'نمایش همه',
 },
+pwa: {
+  title: 'نصب اپ',
+  description: 'کارفیول را روی صفحه‌ی اصلی گوشی نصب کنید تا مثل یک اپ و بدون نوار آدرس باز شود.',
+  installButton: 'نصب اپ',
+  iosSteps: 'در Safari دکمه‌ی اشتراک‌گذاری (Share) را بزنید و گزینه‌ی «Add to Home Screen» را انتخاب کنید.',
+  manualHint: 'از منوی مرورگر گزینه‌ی «Install app» یا «Add to Home screen» را بزنید.',
+},
 }
