@@ -21,7 +21,7 @@ from homepage.views import index_fuel
 from fuel import auth_views
 from fuel import views as fuel_views
 from fuel import profile_views
-
+from fuel.spa_views import fuel_app, service_worker
 
 urlpatterns = [
     path('', index_python, name='index_python'),
@@ -40,5 +40,6 @@ urlpatterns = [
     path('api/cards/<int:pk>/', fuel_views.CardDetail.as_view()),
     path('api/auth/profile/', profile_views.profile),
     path('api/auth/password/', profile_views.change_password),
+    path('fuel/sw.js', service_worker),
 
 ]

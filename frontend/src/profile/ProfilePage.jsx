@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { getCsrf } from '../auth/csrf'
 import { LANGS } from '../i18n/core'
 import { useI18n } from '../i18n/useI18n'
+import InstallApp from '../InstallApp' 
 
 const PROFILE_URL = '/api/auth/profile/'
 const PASSWORD_URL = '/api/auth/password/'
@@ -338,6 +339,7 @@ export default function ProfilePage() {
               </h3>
             </div>
             <div className="card-body">
+              <InstallApp />
               {/* زبان */}
               <div className="fw-semibold text-gray-800 mb-4">{t('lang.label')}</div>
               <div className="d-flex flex-wrap gap-8 mb-2">

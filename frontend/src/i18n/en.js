@@ -461,4 +461,11 @@ carFilter: {
   selectedCar: 'Selected car',
   showAll: 'Show all',
 },
+  pwa: {
+    title: 'Install the app',
+    description: 'Install CarFuel on your phone’s home screen so it opens like an app, without the address bar.',
+    installButton: 'Install app',
+    iosSteps: 'In Safari, tap the Share button and choose “Add to Home Screen”.',
+    manualHint: 'Use your browser menu and choose “Install app” or “Add to Home screen”.',
+  },
 }
